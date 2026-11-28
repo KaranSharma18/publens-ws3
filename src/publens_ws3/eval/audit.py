@@ -1,4 +1,4 @@
-"""The independent human audit of the NLI verifier (the professor's third request).
+"""The independent human audit of the LLM-judge verifier (the professor's third request).
 
 export_audit()  samples (sentence, cited abstract) pairs from a run, stratified by the
                 verifier's verdict, and writes BLIND annotation sheets (no verdicts in them):
@@ -290,7 +290,7 @@ def audit_to_markdown(report: dict) -> str:
         if v is None:
             return "-"
         return f"{100 * v:.1f}%" if pct else f"{v:.3f}"
-    lines = ["### Verifier audit (human labels vs NLI verifier)", ""]
+    lines = ["### Verifier audit (human labels vs LLM-judge verifier)", ""]
     ag = report.get("agreement")
     if ag:
         lines += [f"- Overlap pairs labeled by both annotators: {ag['n_overlap_labeled']}",

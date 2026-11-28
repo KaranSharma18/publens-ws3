@@ -1,0 +1,27 @@
+# Everything on Google's Gemini API with a free-tier AI Studio key (no TAMU needed).
+# Put the key in .env as GEMINI_API_KEY (LLM_API_KEY stays your TAMU key), then:
+#   uv run ws3 run --config configs/gemini.toml ...
+# List the models your key can use: uv run ws3 llm-models --config configs/gemini.toml
+#
+# Free-tier limits are per model, per minute and per day, so both models are rate-limited here.
+# Pro models have no free-tier quota (HTTP 429 at once), so the judge is Gemma: a different,
+# open-weight model line from the Gemini generator. Gemma always reasons before answering, so a
+# judge call takes ~30-60 s; calls run in parallel. Faster but same-family option:
+#   --set judge.model=gemini-flash-latest
+
+[llm]
+provider = "gemini"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+model = "gemini-3.5-flash"
+requests_per_minute = 8
+api_key_env = "GEMINI_API_KEY"
+
+[judge]
+provider = "gemini"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+model = "gemma-4-31b-it"
+api_key_env = "GEMINI_API_KEY"
+timeout_s = 300
+max_tokens = 8192
+requests_per_minute = 20
+max_workers = 6

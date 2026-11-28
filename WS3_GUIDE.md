@@ -18,7 +18,7 @@ question + top-8 abstracts (from WS2)
   [2] LLM writes overview  3-6 sentences, each citing [PMID]s, JSON output
   [3] parse                sentences + cited PMIDs
   [4] Check 1              is each cited PMID one of the 8 given?   (drop if not)
-  [5] Check 2 (NLI)        does the cited abstract entail the sentence?
+  [5] Check 2 (LLM judge)  does the cited abstract support the sentence?
   [6] (optional) repair    drop or rewrite unsupported sentences
         |
         v
@@ -28,13 +28,14 @@ JSON for WS4's UI: sentences + citations + supported yes/no + scores
 Commands, in the order you will use them:
 
 ```
-uv sync --extra nli --extra dev                      # install (once)
-uv run pytest                                        # 64 tests, all offline
+uv sync --extra dev                                  # install (once)
+uv run pytest                                        # 72 tests, all offline
 uv run ws3 llm-ping                                  # does the TAMU API answer?
-uv run ws3 selfcheck                                 # does the NLI verifier work?
+uv run ws3 selfcheck                                 # does the LLM judge work?
 uv run ws3 prepare-bioasq --bioasq training14b.json  # dev / test splits
 uv run ws3 build-hits ...                            # evidence for each question
 uv run ws3 run ...                                   # generate + verify overviews
+uv run ws3 report ...                                # HTML page to inspect every answer
 uv run ws3 metrics ...                               # Table 4 numbers
 uv run ws3 audit-export ...  /  audit-score ...      # the human audit
 ```
@@ -50,10 +51,10 @@ uv run ws3 audit-export ...  /  audit-score ...      # the human audit
 | Model id | `gemini-3.5-flash` (a guess at the exact id) | Run `uv run ws3 llm-models`, then set `LLM_MODEL` |
 | Output format | LLM returns **JSON** (`sentences[{text, pmids}]`); falls back to plain text with `[PMID n]` tags | `generation.output_format=text` |
 | Evidence size | top **8** abstracts, each capped at 2,500 characters | `generation.top_k`, `generation.max_abstract_chars` |
-| NLI model | `MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli` | `verifier.model` (or `configs/fast_cpu.toml` for the base model) |
-| Premises | title, 3-sentence sliding windows (title prefixed), full abstract; keep the **max** entailment | `verifier.window_size`, `title_in_windows`, `include_full_abstract` |
-| Supported | entailment >= **0.5** (tune on dev). Neutral counts as **not** supported. | `verifier.threshold` |
-| Multi-citation | if no single cited abstract supports a sentence, test the cited abstracts' best windows **together** | `verifier.combine_citations=false` |
+| Verifier | **LLM judge**: `gpt-5.5` through TAMU AI Chat reads each cited abstract and returns supported / contradicted / not_supported (scored 1 / 0). A different model family from the generator. | `[judge]` section, `JUDGE_MODEL` in `.env` |
+| Premise | the judge reads the whole title + abstract, one call per (sentence, citation) | - |
+| Supported | the judge's verdict is `supported`. "Partly backed" or "not stated" counts as **not** supported. | the judge prompt in `verify/judge.py` |
+| Multi-citation | if no single cited abstract supports a sentence, judge the cited abstracts **together** | `verifier.combine_citations=false` |
 | Abstention | if the abstracts don't answer, the LLM says so; scored separately, not as a failure | prompt rule 7 |
 | Data | BioASQ Task B training 14b; seed 42; dev = 50, test = 350, **WS3 test = first 50 of test** | `prepare-bioasq --split-file` uses WS1's split instead |
 | Evidence source | start with **gold** abstracts (perfect retrieval), switch to WS2's results when ready | `build-hits --source gold / trec / search / pubmed` |
@@ -71,16 +72,14 @@ command costs nothing, and the demo never waits on the network. One 50-question 
 1. **Unzip** the project and open a terminal in the folder.
 2. **Install:**
    ```
-   uv sync --extra nli --extra dev
+   uv sync --extra dev
    ```
-   This installs PyTorch (CPU build on Windows), transformers and pytest. CPU is fine for 50
-   questions (NLI scores are cached). For an NVIDIA GPU (optional), install the CUDA build
-   afterwards with `uv pip install torch --index-url https://download.pytorch.org/whl/<cuda-tag> --reinstall-package torch`
-   (take `<cuda-tag>`, e.g. `cu128`, from pytorch.org's install selector), then run commands as
-   `uv run --no-sync ws3 ...`, because a plain `uv run` puts the locked CPU build back.
+   This installs `requests` and pytest. There is no local model: both the generator and the
+   judge are called through the TAMU API.
 3. **Keys:** copy `.env.example` to `.env` and fill in:
    ```
    LLM_API_KEY=sk-...        # TAMU AI Chat API key
+   JUDGE_MODEL=gpt-5.5       # only if `ws3 llm-models` names GPT-5.5 differently
    NCBI_API_KEY=...          # optional, free; raises PubMed's limit from 3 to 10 requests/s
    ```
    `.env` is read automatically and is git-ignored.
@@ -91,15 +90,16 @@ command costs nothing, and the demo never waits on the network. One 50-question 
    uv run ws3 llm-ping
    uv run ws3 selfcheck
    ```
-   `selfcheck` downloads the NLI model the first time (under 2 GB, once).
+   `selfcheck` sends 10 small judge calls.
 
-**Offline smoke test (no key, no internet, no model download):**
+**Offline smoke test (no key, no internet):**
 ```
 uv run ws3 build-hits --questions data/sample/bioasq_sample.json --source gold --abstracts data/sample/abstracts.json --out hits/sample_gold.json
 uv run ws3 run --config configs/offline_inject.toml --questions data/sample/bioasq_sample.json --hits hits/sample_gold.json --out results/smoke.jsonl --fresh
 uv run ws3 show --results results/smoke.jsonl
+uv run ws3 report --results results/smoke.jsonl --questions data/sample/bioasq_sample.json
 ```
-The mock LLM deliberately cites a fake PMID and writes an overclaim. The output shows Check 1
+`configs/offline_judge.toml` runs the same with a mock judge. The mock LLM deliberately cites a fake PMID and writes an overclaim. The output shows Check 1
 dropping the fake PMID and Check 2 flagging the overclaim. The sample data is **synthetic**
 (invented abstracts, fake PMIDs 99xxxxxx), only for testing.
 
@@ -111,9 +111,9 @@ dropping the fake PMID and Check 2 flagging the overclaim. The sample data is **
 publens-ws3/
   configs/
     default.toml          all settings, commented
-    offline.toml          mock LLM + word-overlap scorer (no key, no downloads)
+    offline.toml          mock LLM + word-overlap scorer (no key, no network)
+    offline_judge.toml    mock LLM + mock judge (tests the judge code path offline)
     offline_inject.toml   same, with planted mistakes to watch the checks work
-    fast_cpu.toml         smaller NLI model for laptops
     low_thinking.toml     less hidden "thinking" (saves tokens; fixes empty replies)
     ollama.toml           local open-weight LLM (qwen3:8b)
     gemini_direct.toml    Google's own endpoint (only if not using TAMU)
@@ -126,14 +126,16 @@ publens-ws3/
     text_utils.py         sentence splitter, citation regexes, keywords
     config.py             TOML + .env + --set overrides
     cli.py                the `ws3` command
+    report.py             HTML run report (`ws3 report`)
     llm/
       openai_compat.py    TAMU / Gemini / Ollama / vLLM client (retries, errors)
       cache.py            disk cache of LLM replies
       mock.py             offline fake LLM for tests and demos
     verify/
       citation_check.py   Check 1
-      windows.py          premise windows from an abstract
-      scorers.py          NLI (DeBERTa), word-overlap baseline, MiniCheck, SQLite cache
+      judge.py            the LLM judge: prompt, verdict parsing, parallel calls
+      scorers.py          word-overlap baseline + build_scorer()
+      windows.py          premise windows (word-overlap baseline only)
       verifier.py         Check 2 + combined check + relabel()
     data/
       bioasq.py           load / normalize / split BioASQ
@@ -152,7 +154,7 @@ publens-ws3/
     dev_questions.json    10 hand-written questions with keyword forms
   schemas/overview.schema.json   the output format for WS4
   examples/overview_example.json an example output (mock LLM, synthetic data)
-  tests/                  64 tests (pytest), all offline
+  tests/                  72 tests (pytest), all offline
 ```
 
 ---
@@ -188,30 +190,30 @@ once more (`generation.parse_retries`).
 Each cited PMID must be one of the 8 given. Others are **dropped** and recorded in
 `dropped_pmids`. A sentence left with no valid citation is **uncited** (counts as unsupported).
 
-### Step 5: Check 2, NLI entailment (`verify/verifier.py`, `windows.py`, `scorers.py`)
-For each (sentence, cited abstract) pair:
-- Premises = the title, every window of 3 consecutive abstract sentences (with the title in
-  front, because the drug or population is often only named there), and the full abstract.
-- The NLI model scores entailment / neutral / contradiction for each premise.
-- Keep the **highest** entailment and the window it came from (`best_window`, good evidence to
-  show in the UI).
-- Label: **entailed** if >= threshold, else **contradicted** if contradiction >= 0.5, else
-  **not_entailed**.
+### Step 5: Check 2, the LLM judge (`verify/judge.py`, `verify/verifier.py`)
+For each (sentence, cited abstract) pair, a second LLM (`[judge]`, default `gpt-5.5` through
+TAMU) gets the title + abstract and the sentence, and answers in JSON:
+`{"verdict": "supported" | "contradicted" | "not_supported", "reason": "..."}`.
+- **supported**: every factual part (population, intervention, outcome, direction and size of
+  the effect, numbers, certainty) is stated in the abstract or follows directly from it.
+- **contradicted**: the abstract says the opposite or gives a conflicting number.
+- **not_supported**: anything else, including partly backed claims and overstated certainty.
 
-Why windows: NLI models are trained on short premises, and a claim usually comes from one
-part of an abstract. Taking the max over sentence-level premises is the idea behind SummaC
-(Laban et al., 2022).
+The verdict becomes a score (supported = 1, else 0; contradicted also sets the contradiction
+score to 1) and the label `entailed` / `contradicted` / `not_entailed`. The judge's reason is
+stored in `details[pmid].reason`.
 
-Why neutral counts as unsupported: "the abstract doesn't say this" is exactly what an
-overclaim looks like.
+Why a different model family from the generator: a model checking its own output tends to
+share its mistakes. Why "not stated" counts as unsupported: that is exactly what an overclaim
+looks like. Judge calls run in parallel (`judge.max_workers`) and are cached in `cache/judge/`.
 
-A sentence is **supported** if at least one citation is entailed (`support_mode = single`).
+A sentence is **supported** if at least one citation is judged supported (`support_mode = single`).
 
 ### Step 5b: the combined check
 Some sentences synthesize two studies ("A reduced X [1], and B confirmed it in older adults
 [2]"). If no single citation entails the sentence and it cites 2+ abstracts, the verifier joins
-the most relevant window of each and tests the sentence against that (`support_mode =
-combined`).
+all cited abstracts and asks the judge again (`support_mode = combined`, reason in
+`combined_reason`).
 
 ### Step 6 (optional): repair (`repair.mode`)
 - `drop`: delete unsupported sentences.
@@ -228,10 +230,10 @@ because the main result should show the raw model's faithfulness. Repair is an e
   "answerable": true,
   "sentences": [
     {"text": "In adults with type 2 diabetes, metformin use was associated with ...",
-     "pmids": ["99100001"], "verdicts": {"99100001": 0.97}, "supported": true,
+     "pmids": ["99100001"], "verdicts": {"99100001": 1.0}, "supported": true,
      "support_mode": "single", "contradicted": false,
-     "details": {"99100001": {"entailment": 0.97, "contradiction": 0.01,
-                              "label": "entailed", "best_window": "..."}}}
+     "details": {"99100001": {"entailment": 1.0, "contradiction": 0.0, "label": "entailed",
+                              "best_window": "...", "reason": "The cohort reports ..."}}}
   ],
   "dropped_pmids": ["99999999"],
   "evidence": [{"pmid": "...", "title": "...", "abstract": "...", "year": 2019}],
@@ -239,7 +241,7 @@ because the main result should show the raw model's faithfulness. Repair is an e
 }
 ```
 WS4 needs only `text`, `pmids`, `supported` (green check vs warning), `contradicted` (red flag),
-and `evidence` to show abstracts. `best_window` makes a nice hover tooltip.
+and `evidence` to show abstracts. `details[pmid].reason` makes a nice hover tooltip.
 
 In Python:
 ```python
@@ -254,9 +256,9 @@ Models load once and are reused across calls.
 
 ### Step A: connect and sanity-check (30 minutes)
 ```
-uv run ws3 llm-models          # copy the exact Gemini Flash id into .env as LLM_MODEL
+uv run ws3 llm-models          # copy the exact Gemini Flash id (LLM_MODEL) and GPT-5.5 id (JUDGE_MODEL) into .env
 uv run ws3 llm-ping
-uv run ws3 selfcheck           # expect >= 8/10 with the NLI model
+uv run ws3 selfcheck           # expect >= 9/10 with the LLM judge
 ```
 
 ### Step B: data (15 minutes)
@@ -337,14 +339,14 @@ Testing happens on four levels. Each answers a different question.
 ```
 uv run pytest
 ```
-64 offline tests cover: sentence splitting and citation parsing (abbreviations, decimals,
+72 offline tests cover: sentence splitting and citation parsing (abbreviations, decimals,
 trailing citations, bullets); JSON parsing with fences, trailing commas, truncation and
 fallbacks; config layering and `.env`; Check 1; Check 2 labels; combined check; relabeling;
 the full pipeline with a mock LLM (planted fake PMIDs, overclaims and uncited sentences must be
 caught); parse retries and failures; both repair modes; the LLM client against a fake local
 server (auth header, 429 retries, content parts, error messages, model listing, caching); the
-real transformers path with a tiny locally built model (truncation, batching, label lookup
-including uppercase and 2-class models); BioASQ loading, splitting and WS1 split files; PubMed
+LLM judge (verdict parsing, failed calls, whole-abstract premises, combined check, the HTML
+report); BioASQ loading, splitting and WS1 split files; PubMed
 XML parsing; TREC run + corpus hits; metrics; kappa, AUC and bootstrap; the audit round trip
 (the sheets must be blind); the snippet test; the CLI workflow end to end.
 Run them after every change.
@@ -352,8 +354,8 @@ Run them after every change.
 **2. Does the verifier judge correctly? Three tests, increasing in strength**
 - `ws3 selfcheck`: 10 hand-made pairs: 5 supported, plus an overclaim, a wrong number, a
   reversed direction, a wrong population and an unrelated claim. The word-overlap baseline gets
-  6/10 (it can't see numbers or direction), which is a good line for the report on why NLI is
-  needed. The NLI model should get >= 8/10.
+  6/10 (it can't see numbers or direction), which is a good line for the report on why a real
+  verifier is needed. The LLM judge should get >= 9/10.
 - `ws3 snippet-test --perturb` on dev: hundreds of automatic pairs. Verbatim positives must
   be ~100%; perturbed negatives are the hard part. Also gives you the threshold.
 - The human audit: the real measurement. Verifier precision and recall against people, plus
@@ -374,12 +376,12 @@ right abstract.
 ## 7. What to capture (so every number is reproducible)
 
 Each line of a results file already stores:
-- the config fingerprint (LLM, prompt version, top_k, scorer, NLI model, threshold, windows,
+- the config fingerprint (LLM, prompt version, top_k, scorer, judge model, threshold,
   repair),
 - the evidence shown to the LLM (PMIDs, titles, abstracts),
 - the raw LLM reply, the parse mode and the number of LLM calls,
-- per sentence: raw and valid PMIDs, dropped PMIDs, entailment and contradiction per citation,
-  best window, support mode,
+- per sentence: raw and valid PMIDs, dropped PMIDs, the judge's verdict and reason per citation,
+  support mode,
 - token usage, timings (LLM, verification, total) and whether the reply came from the cache.
 
 Keep these files and name runs so they explain themselves:
@@ -449,19 +451,19 @@ uv run ws3 compare --results results/test50_gold_v1.jsonl results/test50_gold_to
 
 | # | Experiment | Question | How | Cost |
 |---|---|---|---|---|
-| E1 | **Verifier bake-off** | Which verifier agrees best with humans? | Re-score the same human-labeled pairs with each verifier: `ws3 audit-rescore --audit-dir audit --results results/test50_gold.jsonl --set verifier.scorer=lexical`, then with `--config configs/fast_cpu.toml`, then the default (large), and MiniCheck (`--set verifier.scorer=minicheck`; install it first with `uv pip install "minicheck @ git+https://github.com/Liyan06/MiniCheck.git@main"` and use `uv run --no-sync`). Add `snippet-test` per verifier. | Low, no LLM calls |
-| E2 | **Threshold sensitivity** | Do conclusions depend on the threshold? | `ws3 sweep` | None |
+| E1 | **Verifier bake-off** | Which verifier agrees best with humans? | Re-score the same human-labeled pairs with each verifier: `ws3 audit-rescore --audit-dir audit --results results/test50_gold.jsonl --set verifier.scorer=lexical`, then the default judge, then other judge models (`--set judge.model=<id>`). Add `snippet-test` per verifier. | Judge calls only |
+| E2 | **Judge sensitivity** | Do conclusions depend on the judge? | Re-run with a second judge model (`--set judge.model=<id>`) and compare support rates. (`ws3 sweep` no longer applies: judge scores are 0 or 1.) | Judge calls only |
 | E3 | **Retrieval effect** | How much do WS2's results lose vs perfect retrieval? | Same questions with `hits/..._gold.json` vs `hits/..._ws2.json` (and `--source pubmed`) | 1 run each |
 | E4 | **Evidence size** | Does more context help or hurt? | `--set generation.top_k=3`, `5`, `8`, `12` | 1 run each |
 | E5 | **Repair pass** | How much does a self-correction pass add? | `--set repair.mode=drop` and `regenerate` (first-pass numbers are in `meta.repair`) | 1 run (regenerate) |
-| E6 | **Verifier design ablation** | Do windows matter? | `--set verifier.window_size=1`, `5`; `title_in_windows=false`; `include_full_abstract=false`. Same LLM output, so LLM replies come from the cache | NLI time only |
-| E7 | **Combined check** | How often do answers need two studies? | `--set verifier.combine_citations=false` | NLI time only |
+| E6 | **Judge prompt ablation** | Does the strict rubric matter? | Edit `JUDGE_TEMPLATE` in `verify/judge.py`, bump `JUDGE_PROMPT_VERSION`, re-run. Generator replies come from the cache | Judge calls only |
+| E7 | **Combined check** | How often do answers need two studies? | `--set verifier.combine_citations=false` | Judge calls only |
 | E8 | **Open-weight LLM** | Does the proposal's "open" claim hold? | `--config configs/ollama.toml` on 20 questions | Local compute |
 | E9 | **Prompt ablation** | Does rule 5 (keep hedging and numbers) reduce overclaims? | Temporarily delete rule 5 in `prompts.py`, set `--set generation.prompt_version=v1-no-rule5`, run, then restore | 1 run |
 | E10 | **Output format** | JSON vs inline tags | `--set generation.output_format=text` | 1 run |
 | E11 | **By question type** | Are summary questions harder than yes/no? | `ws3 metrics --results ... --questions data/bioasq/ws3_test50.json --by-type` | None |
 
-Tip: for E6/E7, LLM replies are cached, so only the verifier reruns: fast and free.
+Tip: for E6/E7, generator replies are cached, so only the judge reruns.
 
 If time is short, do E1, E2, E3 and E5. They give you a verifier table, a robustness line, the
 "perfect vs real retrieval" comparison and an improvement story.
@@ -471,8 +473,7 @@ If time is short, do E1, E2, E3 and E5. They give you a verifier table, a robust
 ## 10. Writing WS3 into the report
 
 **Method (one paragraph each):** generation (model, prompt rules, top_k, JSON); Check 1;
-Check 2 (NLI model, windows + max, threshold chosen on dev, neutral = unsupported, combined
-check); the audit design (150 stratified pairs, 2 blind annotators who didn't build the
+Check 2 (judge model and family, the rubric, "not stated" = unsupported, combined check); the audit design (150 stratified pairs, 2 blind annotators who didn't build the
 verifier, 50 overlap, kappa).
 
 **Table 4: faithfulness (50 BioASQ test questions).** Columns: gold evidence | WS2 evidence.
@@ -480,8 +481,8 @@ Rows: sentence support rate (95% CI), citation precision, dropped citation rate,
 contradicted rate, fully supported overviews, abstention rate. `ws3 metrics` prints these rows.
 
 **Table 5: verifier audit.** Kappa; verifier precision, recall and F1 (strict and lenient);
-corrected supported share vs the verifier's own estimate. Add E1 rows (lexical, NLI-base,
-NLI-large) for the bake-off.
+corrected supported share vs the verifier's own estimate. Add E1 rows (lexical, judge A,
+judge B) for the bake-off.
 
 **Error analysis.** Fill the `category` column of `ws3 errors` for ~20 unsupported sentences:
 overclaim, wrong detail (number, population, outcome), wrong citation, synthesis, outside
@@ -492,11 +493,11 @@ passage.
 printed with `ws3 show`.
 
 **Limitations to state honestly:**
-- NLI models are trained on general text, not biomedicine. The audit measures how much this
-  matters.
+- The judge is itself an LLM and can be wrong or inconsistent. The human audit measures how
+  often.
 - Gold-evidence results are an upper bound.
 - The cutoff-year proxy and BioASQ's incomplete gold lists affect the retrieval side.
-- Gemini isn't open-weight. Say which parts are open (NLI) and whether E8 was run.
+- Neither Gemini nor GPT-5.5 is open-weight. Say whether E8 was run.
 - 50 questions gives wide-ish intervals. The CIs show this.
 
 ---
@@ -510,8 +511,9 @@ printed with `ws3 show`.
 | `HTTP 400` with json_mode on | The gateway doesn't support `response_format`; keep `json_mode = false` |
 | "Empty reply" or very slow replies | The model spent its token budget on hidden "thinking". Raise `llm.max_tokens`, or lower the thinking with `--config configs/low_thinking.toml` (sets `reasoning_effort = "low"`). Models accept different values (some Gemini 3 models reject `"minimal"`), and `ws3 llm-ping` prints the error if a value is rejected. |
 | 429 / rate limits | Retried automatically. The TAMU allowance resets daily (6-7 p.m.); runs resume where they stopped. |
-| NLI slow on CPU | `--config configs/fast_cpu.toml` for development, or a GPU torch build |
-| `sentencepiece` / tokenizer errors | `uv sync --extra nli` installs it; reinstall if needed |
+| Judge: `HTTP 400` mentioning temperature | GPT-5-family models may only accept the default; set `temperature = 1.0` under `[judge]` |
+| Judge: `HTTP 404` / unknown model | Run `ws3 llm-models` and set `JUDGE_MODEL` in `.env` |
+| Judge: 429s | Lower `judge.max_workers` (default 4) |
 | CSV shows odd characters in Excel | Files are UTF-8 with BOM; open with Excel's Data > From Text if needed |
 | PubMed errors | Add `NCBI_API_KEY`; heavy jobs go best on weekends or after 9 p.m. Eastern (NCBI's advice) |
 | Start a run over | `--fresh` (scratch runs only); delete `cache/llm` to force new LLM replies |
@@ -535,8 +537,8 @@ formula then corrects the overall estimate.
 **Why is the person who built the verifier not an annotator?** Knowing what the verifier tends
 to say biases the labels. The professor asked for an independent audit.
 
-**Can WS4 show scores?** Yes: `verdicts` has the entailment per PMID. Show a check, a warning,
-or a red flag (`contradicted`), and the `best_window` passage on hover.
+**Can WS4 show scores?** Yes: `verdicts` has the judge's score per PMID (1 or 0). Show a
+check, a warning, or a red flag (`contradicted`), and `details[pmid].reason` on hover.
 
 ---
 
@@ -545,8 +547,6 @@ or a red flag (`contradicted`), and the `best_window` passage on hover.
 - MiniCheck: Tang, Laban and Durrett, EMNLP 2024. https://github.com/Liyan06/MiniCheck
 - SummaC (sentence-level NLI for consistency): Laban et al., TACL 2022.
 - ALCE (citation recall/precision for LLM answers): Gao et al., EMNLP 2023.
-- NLI model: https://huggingface.co/MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
-- Faster NLI model: https://huggingface.co/MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli
 - BioASQ datasets: https://participants-area.bioasq.org/datasets
 - NCBI E-utilities: https://www.ncbi.nlm.nih.gov/books/NBK25499/ and https://www.ncbi.nlm.nih.gov/books/NBK25497/
 - TAMU AI Chat (OpenAI-compatible API, daily token allowance): https://www.it.tamu.edu/services/services-by-category/communication-and-collaboration/tamu-ai-chat.html

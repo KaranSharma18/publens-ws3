@@ -19,20 +19,22 @@
           "index": {"type": "integer"},
           "text": {"type": "string", "description": "sentence without citation markers; render citations from pmids"},
           "pmids": {"type": "array", "items": {"type": "string"}, "description": "citations that passed Check 1"},
-          "verdicts": {"type": "object", "additionalProperties": {"type": "number"}, "description": "pmid -> entailment probability"},
+          "verdicts": {"type": "object", "additionalProperties": {"type": "number"}, "description": "pmid -> support score (1 = the judge said supported, 0 = not)"},
           "supported": {"type": "boolean", "description": "true = show a green check"},
           "support_mode": {"enum": ["single", "combined", "none", "uncited", "abstention"]},
           "contradicted": {"type": "boolean", "description": "true = a cited abstract contradicts the sentence (show a red flag)"},
           "raw_pmids": {"type": "array", "items": {"type": "string"}},
           "dropped_pmids": {"type": "array", "items": {"type": "string"}},
           "combined_entailment": {"type": ["number", "null"]},
+          "combined_reason": {"type": "string", "description": "judge's explanation for the multi-citation check"},
           "details": {"type": "object", "additionalProperties": {
             "type": "object",
             "properties": {
               "pmid": {"type": "string"}, "entailment": {"type": "number"},
               "contradiction": {"type": "number"},
               "label": {"enum": ["entailed", "contradicted", "not_entailed"]},
-              "best_window": {"type": "string", "description": "the abstract passage that best supports the sentence (good for a hover tooltip)"}
+              "best_window": {"type": "string", "description": "the abstract text the judge read"},
+              "reason": {"type": "string", "description": "the judge's one-line explanation (good for a hover tooltip)"}
             }
           }}
         }

@@ -8,7 +8,7 @@ from .conftest import ROOT
 def test_defaults_come_from_default_toml():
     cfg = load_config(use_env=False)
     assert cfg.generation.top_k == 8
-    assert cfg.verifier.model.startswith("MoritzLaurer/DeBERTa-v3-large")
+    assert cfg.verifier.scorer == "llm_judge"
     assert cfg.llm.provider == "openai_compatible"
 
 

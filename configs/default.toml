@@ -13,7 +13,7 @@ provider = "openai_compatible"
 # confirm it on TAMU's "API Integration" page and change it here or with LLM_BASE_URL.
 base_url = "https://chat-api.tamu.ai/openai"
 # Exact model id: run `uv run ws3 llm-models` to list what your key can use.
-model = "gemini-3.5-flash"
+model = "protected.gemini-3.5-flash"
 api_key_env = "LLM_API_KEY"
 temperature = 0.0
 # Generous on purpose: Gemini 3 "thinking" tokens can count against max_tokens.
@@ -36,22 +36,37 @@ max_sentences = 6
 prompt_version = "v1"
 parse_retries = 1            # re-ask once if the output cannot be parsed
 
-[verifier]
-scorer = "nli"               # nli | lexical | minicheck
-model = "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli"
-device = "auto"              # auto | cpu | cuda | mps
-window_size = 3              # sentences per premise window
-window_stride = 1
-include_title = true         # title is also tried as a premise
-include_full_abstract = true # whole abstract also tried (truncated by the tokenizer)
-title_in_windows = true      # prefix each window with the title (population/drug often only there)
-threshold = 0.5              # entailment probability needed to count as supported
-contradiction_threshold = 0.5
-combine_citations = true     # if no single citation supports a sentence, test the cited windows together
-batch_size = 16
-max_length = 512
+[judge]
+# The LLM that checks each cited sentence against its abstract (verifier.scorer = "llm_judge").
+# Use a different model family from [llm] so the judge does not share the generator's blind spots.
+# Same keys as [llm]; it goes through TAMU AI Chat with the same API key by default.
+provider = "openai_compatible"
+base_url = "https://chat-api.tamu.ai/openai"
+# Exact id: run `uv run ws3 llm-models` and pick the GPT-5.5 entry (or set JUDGE_MODEL).
+model = "protected.gpt-5.5"
+api_key_env = "LLM_API_KEY"
+# GPT-5.5 only accepts the default temperature (1); TAMU rejects 0.0 for it.
+temperature = 1.0
+max_tokens = 2048            # reasoning tokens can count against this; raise it if replies are empty
+timeout_s = 120
+max_retries = 4
+json_mode = false
+extra_body = {}
 cache = true
-cache_dir = "cache/nli"
+cache_dir = "cache/judge"
+max_workers = 4              # parallel judge calls; lower it if TAMU returns HTTP 429
+
+[verifier]
+scorer = "llm_judge"         # llm_judge (uses [judge]) | lexical (word-overlap, offline tests only)
+threshold = 0.5              # the judge scores 1 (supported) or 0, so 0.5 just means "judge said yes"
+contradiction_threshold = 0.5
+combine_citations = true     # if no single citation supports a sentence, judge the cited abstracts together
+# Used only by the lexical scorer (the judge always reads the whole title + abstract):
+window_size = 3
+window_stride = 1
+include_title = true
+include_full_abstract = true
+title_in_windows = true
 
 [repair]
 mode = "none"                # none | drop | regenerate

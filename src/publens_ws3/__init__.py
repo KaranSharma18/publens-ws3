@@ -1,4 +1,4 @@
-"""PubLens WS3: cited AI overview + citation check + NLI verification."""
+"""PubLens WS3: cited AI overview + citation check + LLM-judge verification."""
 from .config import Config, load_config
 from .overview import OverviewPipeline, get_pipeline, overview, render_text
 from .schemas import Hit, OverviewResult

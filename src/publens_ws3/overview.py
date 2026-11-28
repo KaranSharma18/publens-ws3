@@ -34,7 +34,9 @@ class OverviewPipeline:
     @property
     def verifier(self) -> Verifier:
         if self._verifier is None:
-            scorer = self._scorer if self._scorer is not None else build_scorer(self.cfg.verifier)
+            scorer = self._scorer
+            if scorer is None:
+                scorer = build_scorer(self.cfg.verifier, self.cfg.judge)
             self._verifier = Verifier(scorer, self.cfg.verifier)
         return self._verifier
 
@@ -165,12 +167,16 @@ def render_text(result: dict, show_scores: bool = True) -> str:
             line += f" [PMID {cites}]"
         if show_scores and s.get("verdicts"):
             scores = ", ".join(f"{p}: {v:.2f}" for p, v in s["verdicts"].items())
-            line += f"   (entailment {scores})"
+            line += f"   (support {scores})"
         if s.get("dropped_pmids"):
             line += f"   (dropped: {', '.join(s['dropped_pmids'])})"
         if mode == "uncited":
             line += "   (no valid citation)"
         lines.append(line)
+        if show_scores:
+            for p, d in (s.get("details") or {}).items():
+                if d.get("reason"):
+                    lines.append(f"        judge on {p}: {d['reason']}")
     rate = result.get("support_rate")
     lines.append("")
     lines.append("Legend: OK supported, ? not supported, !! contradicted, - abstention")

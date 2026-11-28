@@ -34,7 +34,8 @@ def get_llm(config: Config | LLMConfig, use_cache: bool | None = None):
         inner = OpenAICompatibleClient(
             base_url=base_url, model=cfg.model, api_key=api_key, temperature=cfg.temperature,
             max_tokens=cfg.max_tokens, timeout_s=cfg.timeout_s, max_retries=cfg.max_retries,
-            json_mode=cfg.json_mode, extra_body=extra)
+            json_mode=cfg.json_mode, extra_body=extra,
+            requests_per_minute=cfg.requests_per_minute)
     else:
         raise ValueError(f"Unknown llm.provider '{cfg.provider}'. "
                          "Use openai_compatible, gemini, ollama or mock.")

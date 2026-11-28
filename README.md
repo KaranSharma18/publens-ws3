@@ -4,7 +4,9 @@ WS3 writes a short answer to a biomedical question from the top PubMed abstracts
 every sentence:
 
 - **Check 1:** every cited PMID must be one of the abstracts the LLM was given.
-- **Check 2:** an NLI model (DeBERTa-v3) must find that the cited abstract entails the sentence.
+- **Check 2:** a separate judge LLM (GPT-5.5 through TAMU AI Chat, see `[judge]` in
+  `configs/default.toml`) must find that the cited abstract supports the sentence. The judge's
+  one-line reason is stored with every verdict.
 
 The full explanation is in **[WS3_GUIDE.md](WS3_GUIDE.md)**: design, assumptions, runbook,
 testing, metrics, experiments and report writing.
@@ -12,7 +14,7 @@ testing, metrics, experiments and report writing.
 ## Quick start (Windows or macOS/Linux, with uv)
 
 ```
-uv sync --extra nli --extra dev
+uv sync --extra dev
 uv run pytest
 ```
 
@@ -22,12 +24,13 @@ Offline smoke test (no API key, no downloads; synthetic sample data):
 uv run ws3 build-hits --questions data/sample/bioasq_sample.json --source gold --abstracts data/sample/abstracts.json --out hits/sample_gold.json
 uv run ws3 run --config configs/offline_inject.toml --questions data/sample/bioasq_sample.json --hits hits/sample_gold.json --out results/smoke.jsonl --fresh
 uv run ws3 show --results results/smoke.jsonl
+uv run ws3 report --results results/smoke.jsonl --questions data/sample/bioasq_sample.json   # HTML page
 ```
 
 Real setup: copy `.env.example` to `.env`, add your TAMU AI Chat key, then:
 
 ```
-uv run ws3 llm-models
+uv run ws3 llm-models          # find the exact GPT-5.5 id and set JUDGE_MODEL in .env if it differs
 uv run ws3 llm-ping
 uv run ws3 selfcheck
 uv run ws3 prepare-bioasq --bioasq path/to/training14b.json

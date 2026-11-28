@@ -108,12 +108,26 @@ class MockLLM:
         return {"paraphrase": "In other words, " + s[:1].lower() + s[1:],
                 "contradiction": contradiction}
 
+    @staticmethod
+    def _judge(user: str) -> dict:
+        """Offline stand-in for the LLM judge: supported if most of the claim's content words
+        appear in the evidence (the same idea as the lexical scorer)."""
+        m = re.search(r"EVIDENCE:\n(.*?)\n\nCLAIM:\n(.*?)\n\nReturn ONLY", user, re.DOTALL)
+        if not m:
+            return {"verdict": "not_supported", "reason": "mock: could not read the prompt"}
+        evidence, claim = set(content_tokens(m.group(1))), set(content_tokens(m.group(2)))
+        share = len(claim & evidence) / len(claim) if claim else 0.0
+        verdict = "supported" if share >= 0.6 else "not_supported"
+        return {"verdict": verdict, "reason": f"mock: {share:.0%} of claim words in evidence"}
+
     # -- public API --------------------------------------------------------------------
     def complete(self, messages: list[dict], **params) -> LLMResponse:
         self.calls += 1
         user_msgs = [m["content"] for m in messages if m.get("role") == "user"]
         last = user_msgs[-1] if user_msgs else ""
         first = user_msgs[0] if user_msgs else ""
+        if first.startswith("You check whether a claim"):
+            return LLMResponse(json.dumps(self._judge(first)), self.name)
         if first.startswith("You help test a fact-checking model"):
             return LLMResponse(json.dumps(self._perturb(first)), self.name)
         if "UNSUPPORTED" in last:

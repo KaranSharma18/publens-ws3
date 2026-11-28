@@ -1,0 +1,11 @@
+# Offline run of the LLM-judge code path: mock generator AND mock judge (no key, no network).
+# The mock judge is a word-overlap stand-in, so this only tests the plumbing, not judge quality.
+#   uv run ws3 run --config configs/offline_judge.toml ...
+[llm]
+provider = "mock"
+
+[judge]
+provider = "mock"
+
+[verifier]
+scorer = "llm_judge"

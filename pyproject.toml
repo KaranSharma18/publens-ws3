@@ -1,7 +1,7 @@
 [project]
 name = "publens-ws3"
 version = "0.1.0"
-description = "PubLens WS3: cited AI overview generation with citation and NLI verification"
+description = "PubLens WS3: cited AI overview generation with citation and LLM-judge verification"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -9,13 +9,6 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# The NLI verifier (DeBERTa-v3). Not needed for the mock/lexical smoke test.
-nli = [
-    "torch>=2.2",
-    "transformers>=4.44",
-    "sentencepiece>=0.2",
-    "protobuf>=4.25",
-]
 dev = [
     "pytest>=8",
 ]

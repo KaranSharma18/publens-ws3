@@ -20,7 +20,7 @@ DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "configs" / "default.toml"
 class LLMConfig:
     provider: str = "openai_compatible"
     base_url: str = "https://chat-api.tamu.ai/openai"
-    model: str = "gemini-3.5-flash"
+    model: str = "protected.gemini-3.5-flash"
     api_key_env: str = "LLM_API_KEY"
     temperature: float = 0.0
     max_tokens: int = 4096
@@ -28,8 +28,20 @@ class LLMConfig:
     max_retries: int = 4
     json_mode: bool = False
     extra_body: dict = field(default_factory=dict)
+    requests_per_minute: float = 0.0   # 0 = no limit; set it for free-tier APIs
     cache: bool = True
     cache_dir: str = "cache/llm"
+
+
+@dataclass
+class JudgeConfig(LLMConfig):
+    """The LLM that verifies sentences when verifier.scorer = "llm_judge". Same keys as [llm],
+    plus max_workers (parallel judge calls). Use a different model family from the generator."""
+    model: str = "protected.gpt-5.5"
+    temperature: float = 1.0
+    max_tokens: int = 2048
+    cache_dir: str = "cache/judge"
+    max_workers: int = 4
 
 
 @dataclass
@@ -45,9 +57,7 @@ class GenerationConfig:
 
 @dataclass
 class VerifierConfig:
-    scorer: str = "nli"
-    model: str = "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli"
-    device: str = "auto"
+    scorer: str = "llm_judge"
     window_size: int = 3
     window_stride: int = 1
     include_title: bool = True
@@ -56,10 +66,6 @@ class VerifierConfig:
     threshold: float = 0.5
     contradiction_threshold: float = 0.5
     combine_citations: bool = True
-    batch_size: int = 16
-    max_length: int = 512
-    cache: bool = True
-    cache_dir: str = "cache/nli"
 
 
 @dataclass
@@ -84,6 +90,7 @@ class PathsConfig:
 @dataclass
 class Config:
     llm: LLMConfig = field(default_factory=LLMConfig)
+    judge: JudgeConfig = field(default_factory=JudgeConfig)
     generation: GenerationConfig = field(default_factory=GenerationConfig)
     verifier: VerifierConfig = field(default_factory=VerifierConfig)
     repair: RepairConfig = field(default_factory=RepairConfig)
@@ -103,7 +110,7 @@ class Config:
             "output_format": self.generation.output_format,
             "top_k": self.generation.top_k,
             "scorer": self.verifier.scorer,
-            "nli_model": self.verifier.model if self.verifier.scorer == "nli" else None,
+            "judge_model": self.judge.model if self.verifier.scorer == "llm_judge" else None,
             "threshold": self.verifier.threshold,
             "window_size": self.verifier.window_size,
             "combine_citations": self.verifier.combine_citations,
@@ -116,8 +123,8 @@ ENV_OVERRIDES = {
     "LLM_PROVIDER": ("llm", "provider"),
     "LLM_BASE_URL": ("llm", "base_url"),
     "LLM_MODEL": ("llm", "model"),
-    "WS3_NLI_MODEL": ("verifier", "model"),
-    "WS3_DEVICE": ("verifier", "device"),
+    "JUDGE_MODEL": ("judge", "model"),
+    "JUDGE_BASE_URL": ("judge", "base_url"),
 }
 
 

@@ -3,7 +3,7 @@
 The abstract below is SYNTHETIC (written for this test, not a real study). Five sentences are
 supported by it; five are classic LLM failure modes: overclaim, wrong number, reversed
 direction, wrong population, unrelated claim. A word-overlap baseline fails the
-'wrong number' and 'reversed direction' cases; an NLI model should catch them.
+'wrong number' and 'reversed direction' cases; the LLM judge should catch them.
 """
 from __future__ import annotations
 

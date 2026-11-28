@@ -39,7 +39,7 @@ def make_cfg(tmp_path):
             "llm.provider": "mock",
             "llm.cache_dir": str(tmp_path / "cache" / "llm"),
             "verifier.scorer": "lexical",
-            "verifier.cache_dir": str(tmp_path / "cache" / "nli"),
+            "judge.cache_dir": str(tmp_path / "cache" / "judge"),
             "pubmed.cache_dir": str(tmp_path / "cache" / "pubmed"),
         }
         base.update(overrides)

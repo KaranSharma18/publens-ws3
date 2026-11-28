@@ -85,7 +85,7 @@ def make_cfg_for_rescore(tmp_path):
     from publens_ws3.config import load_config
     return load_config(overrides={"llm.provider": "mock", "verifier.scorer": "lexical",
                                   "llm.cache_dir": str(tmp_path / "llm"),
-                                  "verifier.cache_dir": str(tmp_path / "nli")}, use_env=False)
+                                  "judge.cache_dir": str(tmp_path / "judge")}, use_env=False)
 
 
 def test_snippet_test_with_lexical(make_cfg, sample_questions, store):

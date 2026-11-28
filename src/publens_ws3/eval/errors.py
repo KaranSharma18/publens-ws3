@@ -7,7 +7,7 @@ Suggested categories (see WS3_GUIDE.md):
   wrong_citation       the claim is true for another given abstract, not the cited one
   synthesis            needs two abstracts together (combined check also failed)
   outside_knowledge    not in any given abstract
-  verifier_miss        actually supported; the NLI model was wrong (a false negative)
+  verifier_miss        actually supported; the judge was wrong (a false negative)
   uncited              no valid citation (Check 1 dropped it or none was given)
 """
 from __future__ import annotations

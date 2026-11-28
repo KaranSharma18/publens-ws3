@@ -71,11 +71,12 @@ class CitationVerdict:
     contradiction: float           # max contradiction probability over premise windows
     label: str                     # entailed | contradicted | not_entailed
     best_window: str = ""          # premise text that gave the max entailment
+    reason: str = ""               # the LLM judge's one-line explanation
 
     def to_dict(self) -> dict:
         return {"pmid": self.pmid, "entailment": round(self.entailment, 4),
                 "contradiction": round(self.contradiction, 4), "label": self.label,
-                "best_window": self.best_window}
+                "best_window": self.best_window, "reason": self.reason}
 
 
 @dataclass
@@ -89,6 +90,7 @@ class SentenceResult:
     supported: bool = False
     support_mode: str = "none"             # single | combined | none | uncited | abstention
     combined_entailment: float | None = None
+    combined_reason: str = ""
     contradicted: bool = False
 
     @property
@@ -109,6 +111,7 @@ class SentenceResult:
             "dropped_pmids": self.dropped_pmids,
             "combined_entailment": None if self.combined_entailment is None
             else round(self.combined_entailment, 4),
+            "combined_reason": self.combined_reason,
             "details": {p: v.to_dict() for p, v in self.details.items()},
         }
 

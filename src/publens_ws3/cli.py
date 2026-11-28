@@ -146,6 +146,7 @@ def cmd_run(args):
     if total:
         print(f"done. supported sentences this session: {supported}/{total} = {supported / total:.1%}")
     print(f"results: {out}")
+    print(f"see them: uv run ws3 report --results {out} --questions {args.questions}")
 
 
 def cmd_ask(args):
@@ -174,6 +175,15 @@ def cmd_show(args):
     for r in chosen:
         print(render_text(r))
         print()
+
+
+def cmd_report(args):
+    from .eval import load_results
+    from .report import build_report
+    results = load_results(args.results)
+    out = args.out or str(Path(args.results).with_suffix("")) + "_report.html"
+    _write(out, build_report(results, _questions_index(args.questions), args.title or ""))
+    print(f"open it in a browser: {Path(out).resolve()}")
 
 
 def cmd_metrics(args):
@@ -365,6 +375,12 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--results", required=True)
     sp.add_argument("--qid")
     sp.add_argument("--index", type=int, default=0)
+
+    sp = add("report", cmd_report, "write an HTML page with every question, abstract, sentence and verdict")
+    sp.add_argument("--results", required=True)
+    sp.add_argument("--questions", help="questions file, to show reference answers and gold PMIDs")
+    sp.add_argument("--out", help="default: <results>_report.html")
+    sp.add_argument("--title")
 
     sp = add("metrics", cmd_metrics, "faithfulness metrics for a run (report Table 4)")
     sp.add_argument("--results", required=True)

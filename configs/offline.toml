@@ -4,4 +4,4 @@
 provider = "mock"
 
 [verifier]
-scorer = "lexical"   # word-overlap baseline; switch to "nli" once torch/transformers are installed
+scorer = "lexical"   # word-overlap baseline (no API calls); configs/offline_judge.toml tests the judge path

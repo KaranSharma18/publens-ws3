@@ -25,10 +25,15 @@ class Verifier:
         self.scorer = scorer
         self.cfg = cfg or VerifierConfig()
         self._candidate_cache: dict[tuple, list[str]] = {}
+        # An LLM judge reads whole abstracts well, so it gets one premise per citation
+        # (title + abstract) instead of many short NLI windows: far fewer API calls.
+        self.whole_abstract = self.cfg.scorer.lower() == "llm_judge"
 
     # -- building blocks -------------------------------------------------------------
     def candidates(self, hit: Hit) -> list[str]:
         key = (hit.pmid, hit.title, hit.abstract)
+        if key not in self._candidate_cache and self.whole_abstract:
+            self._candidate_cache[key] = [hit.text] if hit.text.strip() else []
         if key not in self._candidate_cache:
             c = self.cfg
             self._candidate_cache[key] = premise_candidates(
@@ -55,6 +60,10 @@ class Verifier:
                 b_ent, b_prem = ent, premise
             best[i] = (b_ent, max(b_con, con), b_prem)
         return best
+
+    def _reason(self, premise: str, hypothesis: str) -> str:
+        explain = getattr(self.scorer, "reason", None)
+        return explain(premise, hypothesis) if callable(explain) else ""
 
     def label(self, entailment: float, contradiction: float) -> str:
         if entailment >= self.cfg.threshold:
@@ -94,7 +103,8 @@ class Verifier:
 
         scored = self.score_max([(results[i].text, self.candidates(given[p])) for i, p in jobs])
         for (i, p), (ent, con, prem) in zip(jobs, scored):
-            results[i].details[p] = CitationVerdict(p, ent, con, self.label(ent, con), prem)
+            results[i].details[p] = CitationVerdict(p, ent, con, self.label(ent, con), prem,
+                                                    self._reason(prem, results[i].text))
 
         combine: list[SentenceResult] = []
         for r in results:
@@ -108,10 +118,15 @@ class Verifier:
                 if self.cfg.combine_citations and len(r.pmids) >= 2:
                     combine.append(r)
         if combine:
-            pairs = [(" ".join(self.evidence_window(given[p], r.text) for p in r.pmids), r.text)
-                     for r in combine]
-            for r, (ent, _con) in zip(combine, self.scorer.score(pairs)):
+            if self.whole_abstract:
+                pairs = [("\n\n".join(f"[PMID {p}] {given[p].text}" for p in r.pmids), r.text)
+                         for r in combine]
+            else:
+                pairs = [(" ".join(self.evidence_window(given[p], r.text) for p in r.pmids),
+                          r.text) for r in combine]
+            for r, (premise, _), (ent, _con) in zip(combine, pairs, self.scorer.score(pairs)):
                 r.combined_entailment = ent
+                r.combined_reason = self._reason(premise, r.text)
                 if ent >= self.cfg.threshold:
                     r.supported, r.support_mode = True, "combined"
         return results
