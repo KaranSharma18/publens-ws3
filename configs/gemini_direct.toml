@@ -1,0 +1,6 @@
+# Google's own OpenAI-compatible Gemini endpoint (needs a Google AI Studio key in GEMINI_API_KEY
+# or LLM_API_KEY). Only if you are NOT going through TAMU's gateway.
+[llm]
+provider = "gemini"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+model = "gemini-flash-latest"   # check the exact id with `uv run ws3 llm-models --config configs/gemini_direct.toml`

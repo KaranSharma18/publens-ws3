@@ -1,0 +1,6 @@
+# Local open-weight LLM through Ollama (run `ollama pull qwen3:8b` first).
+# Good for the "open-weight" claim in the proposal and for a robustness check.
+[llm]
+provider = "ollama"
+base_url = "http://localhost:11434/v1"
+model = "qwen3:8b"

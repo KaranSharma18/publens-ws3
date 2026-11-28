@@ -1,0 +1,12 @@
+[
+  {"id": "d01", "question": "Can taking metformin lower the risk of colon cancer in people with diabetes?", "keywords": "metformin colorectal cancer risk diabetes"},
+  {"id": "d02", "question": "Do statins reduce the risk of atrial fibrillation after heart surgery?", "keywords": "statins postoperative atrial fibrillation cardiac surgery"},
+  {"id": "d03", "question": "Is vitamin D supplementation effective at preventing fractures in older adults?", "keywords": "vitamin D supplementation fracture prevention elderly"},
+  {"id": "d04", "question": "Does aspirin prevent heart attacks in people without heart disease?", "keywords": "aspirin primary prevention myocardial infarction"},
+  {"id": "d05", "question": "Are SGLT2 inhibitors helpful for heart failure patients without diabetes?", "keywords": "SGLT2 inhibitors heart failure without diabetes"},
+  {"id": "d06", "question": "Does regular coffee drinking increase the risk of high blood pressure?", "keywords": "coffee consumption hypertension risk"},
+  {"id": "d07", "question": "Is cognitive behavioral therapy effective for chronic insomnia?", "keywords": "cognitive behavioral therapy insomnia"},
+  {"id": "d08", "question": "Do probiotics prevent diarrhea caused by antibiotics?", "keywords": "probiotics antibiotic-associated diarrhea prevention"},
+  {"id": "d09", "question": "Is exercise helpful for reducing symptoms of depression?", "keywords": "exercise depression symptoms"},
+  {"id": "d10", "question": "Does long-term proton pump inhibitor use increase kidney disease risk?", "keywords": "proton pump inhibitors chronic kidney disease"}
+]

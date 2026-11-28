@@ -1,0 +1,235 @@
+{
+  "qid": "syn-q1",
+  "question": "Is metformin use associated with a lower risk of colorectal cancer in patients with type 2 diabetes?",
+  "answerable": true,
+  "notes_disagreement": false,
+  "sentences": [
+    {
+      "index": 0,
+      "text": "In adults with type 2 diabetes, metformin use was associated with a lower incidence of colorectal cancer.",
+      "pmids": [
+        "99100001"
+      ],
+      "verdicts": {
+        "99100001": 1.0
+      },
+      "supported": true,
+      "support_mode": "single",
+      "contradicted": false,
+      "raw_pmids": [
+        "99100001",
+        "99999999"
+      ],
+      "dropped_pmids": [
+        "99999999"
+      ],
+      "combined_entailment": null,
+      "details": {
+        "99100001": {
+          "pmid": "99100001",
+          "entailment": 1.0,
+          "contradiction": 0.0,
+          "label": "entailed",
+          "best_window": "Synthetic example: metformin and colorectal cancer incidence in a diabetes cohort. RESULTS: Metformin users had a 31% lower incidence of colorectal cancer than sulfonylurea users (hazard ratio 0.69, 95% CI 0.58-0.82). The association was stronger with longer duration of use. CONCLUSIONS: In adults with type 2 diabetes, metformin use was associated with a lower incidence of colorectal cancer."
+        }
+      }
+    },
+    {
+      "index": 1,
+      "text": "Metformin use was associated with a lower risk of colorectal cancer (pooled relative risk 0.78, 95% CI 0.70-0.87), with substantial heterogeneity between studies.",
+      "pmids": [
+        "99100002"
+      ],
+      "verdicts": {
+        "99100002": 1.0
+      },
+      "supported": true,
+      "support_mode": "single",
+      "contradicted": false,
+      "raw_pmids": [
+        "99100002"
+      ],
+      "dropped_pmids": [],
+      "combined_entailment": null,
+      "details": {
+        "99100002": {
+          "pmid": "99100002",
+          "entailment": 1.0,
+          "contradiction": 0.0,
+          "label": "entailed",
+          "best_window": "Synthetic example: metformin and colorectal cancer, a meta-analysis of observational studies. OBJECTIVE: To summarize observational evidence on metformin and colorectal cancer. METHODS: We pooled 12 cohort and case-control studies including 1.2 million patients with type 2 diabetes. RESULTS: Metformin use was associated with a lower risk of colorectal cancer (pooled relative risk 0.78, 95% CI 0.70-0.87), with substantial heterogeneity between studies."
+        }
+      }
+    },
+    {
+      "index": 2,
+      "text": "After adjustment for diabetes duration, body mass index and time-related biases, metformin use was not significantly associated with colorectal cancer (odds ratio 0.95, 95% CI 0.84-1.07).",
+      "pmids": [
+        "99100003"
+      ],
+      "verdicts": {
+        "99100003": 1.0
+      },
+      "supported": true,
+      "support_mode": "single",
+      "contradicted": false,
+      "raw_pmids": [
+        "99100003"
+      ],
+      "dropped_pmids": [],
+      "combined_entailment": null,
+      "details": {
+        "99100003": {
+          "pmid": "99100003",
+          "entailment": 1.0,
+          "contradiction": 0.0,
+          "label": "entailed",
+          "best_window": "Synthetic example: metformin and colorectal cancer in a case-control study with time-varying exposure. BACKGROUND: Earlier studies of metformin and cancer may suffer from immortal time bias. METHODS: We conducted a case-control study of 3,400 colorectal cancer cases and 13,600 matched controls with type 2 diabetes. RESULTS: After adjustment for diabetes duration, body mass index and time-related biases, metformin use was not significantly associated with colorectal cancer (odds ratio 0.95, 95% CI 0.84-1.07)."
+        }
+      }
+    },
+    {
+      "index": 3,
+      "text": "These results support further study of metformin for colorectal cancer prevention.",
+      "pmids": [
+        "99100004"
+      ],
+      "verdicts": {
+        "99100004": 1.0
+      },
+      "supported": true,
+      "support_mode": "single",
+      "contradicted": false,
+      "raw_pmids": [
+        "99100004"
+      ],
+      "dropped_pmids": [],
+      "combined_entailment": null,
+      "details": {
+        "99100004": {
+          "pmid": "99100004",
+          "entailment": 1.0,
+          "contradiction": 0.0,
+          "label": "entailed",
+          "best_window": "Synthetic example: metformin reduces intestinal polyp formation in a mouse model. We treated mice prone to intestinal polyps with metformin for 12 weeks. Metformin reduced the number of intestinal polyps by 40% compared with untreated mice. These results support further study of metformin for colorectal cancer prevention."
+        }
+      }
+    },
+    {
+      "index": 4,
+      "text": "This treatment cures every patient and completely eliminates the disease worldwide.",
+      "pmids": [
+        "99100001"
+      ],
+      "verdicts": {
+        "99100001": 0.0
+      },
+      "supported": false,
+      "support_mode": "none",
+      "contradicted": false,
+      "raw_pmids": [
+        "99100001"
+      ],
+      "dropped_pmids": [],
+      "combined_entailment": null,
+      "details": {
+        "99100001": {
+          "pmid": "99100001",
+          "entailment": 0.0,
+          "contradiction": 0.0,
+          "label": "not_entailed",
+          "best_window": "Synthetic example: metformin and colorectal cancer incidence in a diabetes cohort"
+        }
+      }
+    },
+    {
+      "index": 5,
+      "text": "More research is needed to confirm these findings.",
+      "pmids": [],
+      "verdicts": {},
+      "supported": false,
+      "support_mode": "uncited",
+      "contradicted": false,
+      "raw_pmids": [],
+      "dropped_pmids": [],
+      "combined_entailment": null,
+      "details": {}
+    }
+  ],
+  "dropped_pmids": [
+    "99999999"
+  ],
+  "given_pmids": [
+    "99100001",
+    "99100002",
+    "99100003",
+    "99100004"
+  ],
+  "support_rate": 0.6667,
+  "evidence": [
+    {
+      "pmid": "99100001",
+      "title": "Synthetic example: metformin and colorectal cancer incidence in a diabetes cohort",
+      "abstract": "BACKGROUND: Metformin may lower cancer risk through effects on insulin signaling. METHODS: We followed 12,000 adults with type 2 diabetes for 8 years and compared new users of metformin with new users of sulfonylureas. RESULTS: Metformin users had a 31% lower incidence of colorectal cancer than sulfonylurea users (hazard ratio 0.69, 95% CI 0.58-0.82). The association was stronger with longer duration of use. CONCLUSIONS: In adults with type 2 diabetes, metformin use was associated with a lower incidence of colorectal cancer.",
+      "year": 2019,
+      "score": null,
+      "rank": null
+    },
+    {
+      "pmid": "99100002",
+      "title": "Synthetic example: metformin and colorectal cancer, a meta-analysis of observational studies",
+      "abstract": "OBJECTIVE: To summarize observational evidence on metformin and colorectal cancer. METHODS: We pooled 12 cohort and case-control studies including 1.2 million patients with type 2 diabetes. RESULTS: Metformin use was associated with a lower risk of colorectal cancer (pooled relative risk 0.78, 95% CI 0.70-0.87), with substantial heterogeneity between studies. CONCLUSIONS: Observational studies suggest a modest inverse association between metformin and colorectal cancer, but residual confounding cannot be excluded.",
+      "year": 2021,
+      "score": null,
+      "rank": null
+    },
+    {
+      "pmid": "99100003",
+      "title": "Synthetic example: metformin and colorectal cancer in a case-control study with time-varying exposure",
+      "abstract": "BACKGROUND: Earlier studies of metformin and cancer may suffer from immortal time bias. METHODS: We conducted a case-control study of 3,400 colorectal cancer cases and 13,600 matched controls with type 2 diabetes. RESULTS: After adjustment for diabetes duration, body mass index and time-related biases, metformin use was not significantly associated with colorectal cancer (odds ratio 0.95, 95% CI 0.84-1.07). CONCLUSIONS: Accounting for time-related biases removed the apparent protective association.",
+      "year": 2020,
+      "score": null,
+      "rank": null
+    },
+    {
+      "pmid": "99100004",
+      "title": "Synthetic example: metformin reduces intestinal polyp formation in a mouse model",
+      "abstract": "Metformin activates AMP-activated protein kinase. We treated mice prone to intestinal polyps with metformin for 12 weeks. Metformin reduced the number of intestinal polyps by 40% compared with untreated mice. These results support further study of metformin for colorectal cancer prevention.",
+      "year": 2018,
+      "score": null,
+      "rank": null
+    }
+  ],
+  "raw_output": "{\n  \"answerable\": true,\n  \"notes_disagreement\": false,\n  \"sentences\": [\n    {\n      \"text\": \"In adults with type 2 diabetes, metformin use was associated with a lower incidence of colorectal cancer.\",\n      \"pmids\": [\n        \"99100001\",\n        \"99999999\"\n      ]\n    },\n    {\n      \"text\": \"Metformin use was associated with a lower risk of colorectal cancer (pooled relative risk 0.78, 95% CI 0.70-0.87), with substantial heterogeneity between studies.\",\n      \"pmids\": [\n        \"99100002\"\n      ]\n    },\n    {\n      \"text\": \"After adjustment for diabetes duration, body mass index and time-related biases, metformin use was not significantly associated with colorectal cancer (odds ratio 0.95, 95% CI 0.84-1.07).\",\n      \"pmids\": [\n        \"99100003\"\n      ]\n    },\n    {\n      \"text\": \"These results support further study of metformin for colorectal cancer prevention.\",\n      \"pmids\": [\n        \"99100004\"\n      ]\n    },\n    {\n      \"text\": \"This treatment cures every patient and completely eliminates the disease worldwide.\",\n      \"pmids\": [\n        \"99100001\"\n      ]\n    },\n    {\n      \"text\": \"More research is needed to confirm these findings.\",\n      \"pmids\": []\n    }\n  ]\n}",
+  "meta": {
+    "config": {
+      "llm_provider": "mock",
+      "llm_model": "gemini-3.5-flash",
+      "temperature": 0.0,
+      "prompt_version": "v1",
+      "output_format": "json",
+      "top_k": 8,
+      "scorer": "lexical",
+      "nli_model": null,
+      "threshold": 0.5,
+      "window_size": 3,
+      "combine_citations": true,
+      "repair": "none"
+    },
+    "n_given": 4,
+    "llm": "mock-llm",
+    "parse_mode": "json",
+    "llm_calls": 1,
+    "llm_cached": false,
+    "usage": {
+      "total_tokens": 0
+    },
+    "llm_model_reported": "mock-llm",
+    "timings": {
+      "llm_s": 0.0,
+      "verify_s": 0.001,
+      "total_s": 0.003
+    }
+  },
+  "_note": "Example output shape only: mock LLM with injected errors, word-overlap scorer, SYNTHETIC abstracts."
+}

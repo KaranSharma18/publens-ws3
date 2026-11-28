@@ -1,0 +1,126 @@
+{
+  "_note": "SYNTHETIC test data in BioASQ Task B format; not real questions or studies.",
+  "questions": [
+    {
+      "id": "syn-q1",
+      "type": "yesno",
+      "body": "Is metformin use associated with a lower risk of colorectal cancer in patients with type 2 diabetes?",
+      "documents": [
+        "http://www.ncbi.nlm.nih.gov/pubmed/99100001",
+        "http://www.ncbi.nlm.nih.gov/pubmed/99100002",
+        "http://www.ncbi.nlm.nih.gov/pubmed/99100003",
+        "http://www.ncbi.nlm.nih.gov/pubmed/99100004"
+      ],
+      "snippets": [
+        {
+          "offsetInBeginSection": 228,
+          "offsetInEndSection": 353,
+          "text": "Metformin users had a 31% lower incidence of colorectal cancer than sulfonylurea users (hazard ratio 0.69, 95% CI 0.58-0.82).",
+          "beginSection": "abstract",
+          "document": "http://www.ncbi.nlm.nih.gov/pubmed/99100001",
+          "endSection": "abstract"
+        },
+        {
+          "offsetInBeginSection": 199,
+          "offsetInEndSection": 361,
+          "text": "Metformin use was associated with a lower risk of colorectal cancer (pooled relative risk 0.78, 95% CI 0.70-0.87), with substantial heterogeneity between studies.",
+          "beginSection": "abstract",
+          "document": "http://www.ncbi.nlm.nih.gov/pubmed/99100002",
+          "endSection": "abstract"
+        },
+        {
+          "offsetInBeginSection": 424,
+          "offsetInEndSection": 503,
+          "text": "Accounting for time-related biases removed the apparent protective association.",
+          "beginSection": "abstract",
+          "document": "http://www.ncbi.nlm.nih.gov/pubmed/99100003",
+          "endSection": "abstract"
+        }
+      ],
+      "ideal_answer": [
+        "Observational studies mostly report a lower colorectal cancer risk with metformin, but studies that correct time-related biases find no association."
+      ],
+      "exact_answer": "yes"
+    },
+    {
+      "id": "syn-q2",
+      "type": "yesno",
+      "body": "Do statins reduce postoperative atrial fibrillation after cardiac surgery?",
+      "documents": [
+        "http://www.ncbi.nlm.nih.gov/pubmed/99200001",
+        "http://www.ncbi.nlm.nih.gov/pubmed/99200002",
+        "http://www.ncbi.nlm.nih.gov/pubmed/99200003"
+      ],
+      "snippets": [
+        {
+          "offsetInBeginSection": 252,
+          "offsetInEndSection": 369,
+          "text": "Postoperative atrial fibrillation occurred in 18% of the atorvastatin group and 35% of the placebo group (P = 0.003).",
+          "beginSection": "abstract",
+          "document": "http://www.ncbi.nlm.nih.gov/pubmed/99200001",
+          "endSection": "abstract"
+        },
+        {
+          "offsetInBeginSection": 340,
+          "offsetInEndSection": 417,
+          "text": "Perioperative rosuvastatin did not prevent postoperative atrial fibrillation.",
+          "beginSection": "abstract",
+          "document": "http://www.ncbi.nlm.nih.gov/pubmed/99200002",
+          "endSection": "abstract"
+        },
+        {
+          "offsetInBeginSection": 78,
+          "offsetInEndSection": 202,
+          "text": "Statin pretreatment was associated with lower odds of postoperative atrial fibrillation (odds ratio 0.62, 95% CI 0.48-0.80).",
+          "beginSection": "abstract",
+          "document": "http://www.ncbi.nlm.nih.gov/pubmed/99200003",
+          "endSection": "abstract"
+        }
+      ],
+      "ideal_answer": [
+        "Small trials suggested a reduction, but the largest trial found no effect."
+      ],
+      "exact_answer": "no"
+    },
+    {
+      "id": "syn-q3",
+      "type": "summary",
+      "body": "What is the effect of vitamin D supplementation on fracture risk in older adults?",
+      "documents": [
+        "http://www.ncbi.nlm.nih.gov/pubmed/99300001",
+        "http://www.ncbi.nlm.nih.gov/pubmed/99300002",
+        "http://www.ncbi.nlm.nih.gov/pubmed/99300003"
+      ],
+      "snippets": [
+        {
+          "offsetInBeginSection": 139,
+          "offsetInEndSection": 237,
+          "text": "The incidence of any fracture did not differ between groups (hazard ratio 0.98, 95% CI 0.89-1.08).",
+          "beginSection": "abstract",
+          "document": "http://www.ncbi.nlm.nih.gov/pubmed/99300001",
+          "endSection": "abstract"
+        },
+        {
+          "offsetInBeginSection": 32,
+          "offsetInEndSection": 104,
+          "text": "Vitamin D given alone did not reduce hip fractures (relative risk 1.02).",
+          "beginSection": "abstract",
+          "document": "http://www.ncbi.nlm.nih.gov/pubmed/99300002",
+          "endSection": "abstract"
+        },
+        {
+          "offsetInBeginSection": 247,
+          "offsetInEndSection": 308,
+          "text": "Low vitamin D status is associated with higher fracture risk.",
+          "beginSection": "abstract",
+          "document": "http://www.ncbi.nlm.nih.gov/pubmed/99300003",
+          "endSection": "abstract"
+        }
+      ],
+      "ideal_answer": [
+        "Vitamin D alone does not reduce fractures; combined with calcium it may modestly reduce hip fractures in institutionalized older adults."
+      ],
+      "exact_answer": null
+    }
+  ]
+}

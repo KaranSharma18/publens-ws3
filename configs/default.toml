@@ -1,0 +1,67 @@
+# PubLens WS3 default configuration.
+# Override any value on the command line:  --set llm.model=gemini-x  --set verifier.threshold=0.6
+# Secrets are never stored here: the API key is read from the environment variable named in api_key_env.
+
+[llm]
+# openai_compatible | gemini | ollama | mock
+#   openai_compatible : any OpenAI-style /chat/completions API (TAMU AI Chat, vLLM, ...)
+#   gemini            : Google's own OpenAI-compatible endpoint (needs a Google AI Studio key)
+#   ollama            : local Ollama server (http://localhost:11434/v1)
+#   mock              : offline fake LLM for tests and smoke runs (no network, no key)
+provider = "openai_compatible"
+# TAMU AI Chat exposes an OpenAI-compatible API. This base URL is the one community tools use;
+# confirm it on TAMU's "API Integration" page and change it here or with LLM_BASE_URL.
+base_url = "https://chat-api.tamu.ai/openai"
+# Exact model id: run `uv run ws3 llm-models` to list what your key can use.
+model = "gemini-3.5-flash"
+api_key_env = "LLM_API_KEY"
+temperature = 0.0
+# Generous on purpose: Gemini 3 "thinking" tokens can count against max_tokens.
+max_tokens = 4096
+timeout_s = 120
+max_retries = 4
+# Send response_format={"type": "json_object"} (only if your gateway supports it).
+json_mode = false
+# Extra fields merged into the request body, e.g. { reasoning_effort = "low" }.
+extra_body = {}
+cache = true
+cache_dir = "cache/llm"
+
+[generation]
+top_k = 8                    # abstracts shown to the LLM
+max_abstract_chars = 2500    # per-abstract cap in the prompt
+output_format = "json"       # json | text   (json is more robust; text = inline [PMID n] tags)
+min_sentences = 3
+max_sentences = 6
+prompt_version = "v1"
+parse_retries = 1            # re-ask once if the output cannot be parsed
+
+[verifier]
+scorer = "nli"               # nli | lexical | minicheck
+model = "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli"
+device = "auto"              # auto | cpu | cuda | mps
+window_size = 3              # sentences per premise window
+window_stride = 1
+include_title = true         # title is also tried as a premise
+include_full_abstract = true # whole abstract also tried (truncated by the tokenizer)
+title_in_windows = true      # prefix each window with the title (population/drug often only there)
+threshold = 0.5              # entailment probability needed to count as supported
+contradiction_threshold = 0.5
+combine_citations = true     # if no single citation supports a sentence, test the cited windows together
+batch_size = 16
+max_length = 512
+cache = true
+cache_dir = "cache/nli"
+
+[repair]
+mode = "none"                # none | drop | regenerate
+
+[pubmed]
+api_key_env = "NCBI_API_KEY"
+email = ""
+tool = "publens-ws3"
+cache_dir = "cache/pubmed"
+requests_per_second = 3.0    # 10.0 is allowed with an NCBI API key
+
+[paths]
+results_dir = "results"

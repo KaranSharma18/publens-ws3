@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PubLens WS3 overview result (WS3 -> WS4 contract)",
+  "description": "Returned by publens_ws3.overview(question, hits). WS4's UI needs only the core fields: question, answerable, sentences[].text/pmids/verdicts/supported, dropped_pmids, evidence.",
+  "type": "object",
+  "required": ["question", "answerable", "sentences", "dropped_pmids"],
+  "properties": {
+    "qid": {"type": ["string", "null"]},
+    "question": {"type": "string"},
+    "answerable": {"type": "boolean", "description": "false = the model says the given abstracts do not answer the question (show the single abstention sentence)"},
+    "notes_disagreement": {"type": "boolean"},
+    "support_rate": {"type": ["number", "null"], "description": "share of non-abstention sentences that are supported"},
+    "sentences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["text", "pmids", "verdicts", "supported"],
+        "properties": {
+          "index": {"type": "integer"},
+          "text": {"type": "string", "description": "sentence without citation markers; render citations from pmids"},
+          "pmids": {"type": "array", "items": {"type": "string"}, "description": "citations that passed Check 1"},
+          "verdicts": {"type": "object", "additionalProperties": {"type": "number"}, "description": "pmid -> entailment probability"},
+          "supported": {"type": "boolean", "description": "true = show a green check"},
+          "support_mode": {"enum": ["single", "combined", "none", "uncited", "abstention"]},
+          "contradicted": {"type": "boolean", "description": "true = a cited abstract contradicts the sentence (show a red flag)"},
+          "raw_pmids": {"type": "array", "items": {"type": "string"}},
+          "dropped_pmids": {"type": "array", "items": {"type": "string"}},
+          "combined_entailment": {"type": ["number", "null"]},
+          "details": {"type": "object", "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "pmid": {"type": "string"}, "entailment": {"type": "number"},
+              "contradiction": {"type": "number"},
+              "label": {"enum": ["entailed", "contradicted", "not_entailed"]},
+              "best_window": {"type": "string", "description": "the abstract passage that best supports the sentence (good for a hover tooltip)"}
+            }
+          }}
+        }
+      }
+    },
+    "dropped_pmids": {"type": "array", "items": {"type": "string"}, "description": "PMIDs the LLM cited that were not among the given abstracts"},
+    "given_pmids": {"type": "array", "items": {"type": "string"}},
+    "evidence": {"type": "array", "items": {"type": "object", "properties": {
+      "pmid": {"type": "string"}, "title": {"type": "string"}, "abstract": {"type": "string"},
+      "year": {"type": ["integer", "null"]}, "score": {"type": ["number", "null"]}, "rank": {"type": ["integer", "null"]}
+    }}},
+    "raw_output": {"type": "string"},
+    "meta": {"type": "object", "description": "config fingerprint, parse mode, token usage, timings, repair info"}
+  }
+}

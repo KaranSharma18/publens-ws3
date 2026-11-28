@@ -1,0 +1,53 @@
+{
+  "_note": "SYNTHETIC abstracts for tests; PMIDs 99xxxxxx are fake.",
+  "99100001": {
+    "title": "Synthetic example: metformin and colorectal cancer incidence in a diabetes cohort",
+    "year": 2019,
+    "abstract": "BACKGROUND: Metformin may lower cancer risk through effects on insulin signaling. METHODS: We followed 12,000 adults with type 2 diabetes for 8 years and compared new users of metformin with new users of sulfonylureas. RESULTS: Metformin users had a 31% lower incidence of colorectal cancer than sulfonylurea users (hazard ratio 0.69, 95% CI 0.58-0.82). The association was stronger with longer duration of use. CONCLUSIONS: In adults with type 2 diabetes, metformin use was associated with a lower incidence of colorectal cancer."
+  },
+  "99100002": {
+    "title": "Synthetic example: metformin and colorectal cancer, a meta-analysis of observational studies",
+    "year": 2021,
+    "abstract": "OBJECTIVE: To summarize observational evidence on metformin and colorectal cancer. METHODS: We pooled 12 cohort and case-control studies including 1.2 million patients with type 2 diabetes. RESULTS: Metformin use was associated with a lower risk of colorectal cancer (pooled relative risk 0.78, 95% CI 0.70-0.87), with substantial heterogeneity between studies. CONCLUSIONS: Observational studies suggest a modest inverse association between metformin and colorectal cancer, but residual confounding cannot be excluded."
+  },
+  "99100003": {
+    "title": "Synthetic example: metformin and colorectal cancer in a case-control study with time-varying exposure",
+    "year": 2020,
+    "abstract": "BACKGROUND: Earlier studies of metformin and cancer may suffer from immortal time bias. METHODS: We conducted a case-control study of 3,400 colorectal cancer cases and 13,600 matched controls with type 2 diabetes. RESULTS: After adjustment for diabetes duration, body mass index and time-related biases, metformin use was not significantly associated with colorectal cancer (odds ratio 0.95, 95% CI 0.84-1.07). CONCLUSIONS: Accounting for time-related biases removed the apparent protective association."
+  },
+  "99100004": {
+    "title": "Synthetic example: metformin reduces intestinal polyp formation in a mouse model",
+    "year": 2018,
+    "abstract": "Metformin activates AMP-activated protein kinase. We treated mice prone to intestinal polyps with metformin for 12 weeks. Metformin reduced the number of intestinal polyps by 40% compared with untreated mice. These results support further study of metformin for colorectal cancer prevention."
+  },
+  "99200001": {
+    "title": "Synthetic example: atorvastatin before cardiac surgery and postoperative atrial fibrillation",
+    "year": 2017,
+    "abstract": "BACKGROUND: Postoperative atrial fibrillation is common after cardiac surgery. METHODS: We randomized 200 statin-naive patients undergoing coronary artery bypass grafting to atorvastatin 40 mg daily or placebo, starting 7 days before surgery. RESULTS: Postoperative atrial fibrillation occurred in 18% of the atorvastatin group and 35% of the placebo group (P = 0.003). CONCLUSIONS: Atorvastatin pretreatment reduced postoperative atrial fibrillation after bypass surgery."
+  },
+  "99200002": {
+    "title": "Synthetic example: perioperative rosuvastatin in cardiac surgery, a large randomized trial",
+    "year": 2019,
+    "abstract": "METHODS: We randomized 1,900 patients scheduled for elective cardiac surgery to rosuvastatin 20 mg daily or placebo. RESULTS: Postoperative atrial fibrillation occurred in 21% of patients in the rosuvastatin group and 20% in the placebo group (odds ratio 1.04, 95% CI 0.84-1.30). Rosuvastatin did not reduce myocardial injury. CONCLUSIONS: Perioperative rosuvastatin did not prevent postoperative atrial fibrillation."
+  },
+  "99200003": {
+    "title": "Synthetic example: statin pretreatment and atrial fibrillation after cardiac surgery, a meta-analysis",
+    "year": 2018,
+    "abstract": "We pooled 15 randomized trials of statin pretreatment before cardiac surgery. Statin pretreatment was associated with lower odds of postoperative atrial fibrillation (odds ratio 0.62, 95% CI 0.48-0.80). Most trials were small, and the effect was not seen in the largest trial. Larger trials are needed."
+  },
+  "99300001": {
+    "title": "Synthetic example: daily vitamin D and fractures in older adults, a randomized trial",
+    "year": 2020,
+    "abstract": "METHODS: We randomized 5,000 adults aged 70 years or older to vitamin D3 2,000 IU daily or placebo and followed them for 5 years. RESULTS: The incidence of any fracture did not differ between groups (hazard ratio 0.98, 95% CI 0.89-1.08). CONCLUSIONS: Daily vitamin D supplementation did not reduce fractures in generally healthy older adults."
+  },
+  "99300002": {
+    "title": "Synthetic example: vitamin D with or without calcium for fracture prevention, a meta-analysis",
+    "year": 2019,
+    "abstract": "We pooled 30 randomized trials. Vitamin D given alone did not reduce hip fractures (relative risk 1.02). Vitamin D combined with calcium was associated with a modest reduction in hip fractures (relative risk 0.84, 95% CI 0.72-0.97), mainly in institutionalized older adults."
+  },
+  "99300003": {
+    "title": "Synthetic example: serum 25-hydroxyvitamin D and fracture risk in older adults",
+    "year": 2016,
+    "abstract": "In a cohort of 8,000 adults aged 65 years or older, participants in the lowest quartile of serum 25-hydroxyvitamin D had a 45% higher risk of hip fracture than those in the highest quartile. The association persisted after adjustment for frailty. Low vitamin D status is associated with higher fracture risk."
+  }
+}

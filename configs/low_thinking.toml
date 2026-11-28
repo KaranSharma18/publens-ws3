@@ -1,0 +1,8 @@
+# Lower the model's hidden "thinking": fewer tokens, faster replies.
+# Use it when replies come back empty or slow, or to stretch the daily TAMU token allowance:
+#   uv run ws3 run --config configs/low_thinking.toml ...
+# If the API rejects the value, try "medium", or leave this preset out.
+# Note: changing it changes the LLM cache key, so replies are generated fresh.
+
+[llm]
+extra_body = { reasoning_effort = "low" }

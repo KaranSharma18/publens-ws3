@@ -1,0 +1,10 @@
+# Offline run where the mock LLM makes deliberate mistakes, to see the checks catch them:
+#   bad_pmid  -> Check 1 drops a citation that was not among the given abstracts
+#   overclaim -> Check 2 marks an unsupported sentence
+#   uncited   -> a sentence with no citation is flagged
+[llm]
+provider = "mock"
+extra_body = { mock_inject = ["bad_pmid", "overclaim", "uncited"] }
+
+[verifier]
+scorer = "lexical"

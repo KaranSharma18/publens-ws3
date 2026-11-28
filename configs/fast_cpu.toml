@@ -1,0 +1,5 @@
+# Faster NLI on a laptop CPU: DeBERTa-v3-base (184M parameters) instead of large (435M).
+# Use for development; report final numbers with the large model if you can.
+[verifier]
+model = "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"
+batch_size = 8

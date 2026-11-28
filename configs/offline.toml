@@ -1,0 +1,7 @@
+# Offline smoke-test settings: no API key, no internet, no model download.
+# Usage: uv run ws3 run --config configs/offline.toml ...
+[llm]
+provider = "mock"
+
+[verifier]
+scorer = "lexical"   # word-overlap baseline; switch to "nli" once torch/transformers are installed
