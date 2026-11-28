@@ -186,6 +186,28 @@ def cmd_report(args):
     print(f"open it in a browser: {Path(out).resolve()}")
 
 
+def cmd_grade(args):
+    from .eval import grade_results, grade_summary, grade_summary_markdown, load_results
+    from .eval.grade import write_jsonl
+    from .llm import get_llm
+    cfg = _cfg(args)
+    questions = _questions_index(args.questions)
+    results = load_results(args.results)
+    if args.limit:
+        results = results[: args.limit]
+    graded = grade_results(results, questions, get_llm(cfg.grader), cfg.grader.max_workers)
+    out = args.out or str(Path(args.results).with_suffix("")) + "_graded.jsonl"
+    write_jsonl(graded, out)
+    print(f"wrote {out}")
+    summary = grade_summary(graded, questions)
+    md = grade_summary_markdown(summary)
+    print(md)
+    stem = str(Path(out).with_suffix(""))
+    _write(stem + "_summary.md", md)
+    _write(stem + "_summary.json", json.dumps(summary, indent=2))
+    print(f"see them: uv run ws3 report --results {out} --questions {args.questions}")
+
+
 def cmd_metrics(args):
     from .eval import compare_runs, compute_metrics, load_results, metrics_to_markdown
     results = load_results(args.results)
@@ -381,6 +403,12 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--questions", help="questions file, to show reference answers and gold PMIDs")
     sp.add_argument("--out", help="default: <results>_report.html")
     sp.add_argument("--title")
+
+    sp = add("grade", cmd_grade, "compare overviews with BioASQ expert answers + BioASQ metrics (uses [grader])")
+    sp.add_argument("--results", required=True)
+    sp.add_argument("--questions", required=True, help="BioASQ questions file with ideal answers")
+    sp.add_argument("--out", help="default: <results>_graded.jsonl")
+    sp.add_argument("--limit", type=int)
 
     sp = add("metrics", cmd_metrics, "faithfulness metrics for a run (report Table 4)")
     sp.add_argument("--results", required=True)

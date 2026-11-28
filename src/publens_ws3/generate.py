@@ -57,7 +57,9 @@ def generate(question: str, hits: list[Hit], llm, cfg: GenerationConfig) -> Gene
     responses = [response]
     parsed = parse_output(response.text, cfg.output_format)
     attempts = 0
-    while parsed.mode == "empty" and attempts < cfg.parse_retries:
+    # "text_fallback" means a JSON reply was expected but none was found: usually the model ran
+    # out of tokens while reasoning and the gateway returned the tail of its thoughts. Re-ask.
+    while parsed.mode in ("empty", "text_fallback") and attempts < cfg.parse_retries:
         attempts += 1
         retry = messages + [{"role": "assistant", "content": response.text},
                             build_retry_message(cfg.output_format)]

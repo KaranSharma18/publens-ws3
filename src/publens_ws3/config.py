@@ -23,7 +23,7 @@ class LLMConfig:
     model: str = "protected.gemini-3.5-flash"
     api_key_env: str = "LLM_API_KEY"
     temperature: float = 0.0
-    max_tokens: int = 4096
+    max_tokens: int = 16384
     timeout_s: float = 120.0
     max_retries: int = 4
     json_mode: bool = False
@@ -41,6 +41,16 @@ class JudgeConfig(LLMConfig):
     temperature: float = 1.0
     max_tokens: int = 2048
     cache_dir: str = "cache/judge"
+    max_workers: int = 4
+
+
+@dataclass
+class GraderConfig(LLMConfig):
+    """The LLM that compares overviews with BioASQ expert answers (`ws3 grade`). Same keys as
+    [llm]. Default: Claude Opus 5, a third model family besides the generator and the judge."""
+    model: str = "protected.Claude-Opus-5"
+    max_tokens: int = 4096
+    cache_dir: str = "cache/grade"
     max_workers: int = 4
 
 
@@ -91,6 +101,7 @@ class PathsConfig:
 class Config:
     llm: LLMConfig = field(default_factory=LLMConfig)
     judge: JudgeConfig = field(default_factory=JudgeConfig)
+    grader: GraderConfig = field(default_factory=GraderConfig)
     generation: GenerationConfig = field(default_factory=GenerationConfig)
     verifier: VerifierConfig = field(default_factory=VerifierConfig)
     repair: RepairConfig = field(default_factory=RepairConfig)
@@ -125,6 +136,7 @@ ENV_OVERRIDES = {
     "LLM_MODEL": ("llm", "model"),
     "JUDGE_MODEL": ("judge", "model"),
     "JUDGE_BASE_URL": ("judge", "base_url"),
+    "GRADER_MODEL": ("grader", "model"),
 }
 
 

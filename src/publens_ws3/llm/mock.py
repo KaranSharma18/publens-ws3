@@ -126,6 +126,10 @@ class MockLLM:
         user_msgs = [m["content"] for m in messages if m.get("role") == "user"]
         last = user_msgs[-1] if user_msgs else ""
         first = user_msgs[0] if user_msgs else ""
+        if first.startswith("You compare a system's answer"):
+            return LLMResponse(json.dumps({"agreement": "partially_agrees", "system_yesno": "yes",
+                                           "correct_points": ["mock"], "missing_points": [],
+                                           "wrong_points": [], "reason": "mock grade"}), self.name)
         if first.startswith("You check whether a claim"):
             return LLMResponse(json.dumps(self._judge(first)), self.name)
         if first.startswith("You help test a fact-checking model"):

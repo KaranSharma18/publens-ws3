@@ -120,6 +120,66 @@ def _gold_html(q) -> str:
             "(not shown to the LLM)</div>" + "".join(parts) + "</div>")
 
 
+GRADE_LABELS = {"agrees": ("ok", "Agrees with expert"),
+                "partially_agrees": ("no", "Partly agrees with expert"),
+                "disagrees": ("bad", "Disagrees with expert"),
+                "no_answer": ("na", "No answer given")}
+
+
+def _grade_html(r: dict) -> str:
+    g = r.get("expert_grade")
+    if not g:
+        return ""
+    if not g.get("agreement"):
+        return f'<div class="card small muted">Expert comparison not available: {_e(g.get("error"))}</div>'
+    cls, label = GRADE_LABELS.get(g["agreement"], ("na", g["agreement"]))
+    parts = [f'<div><span class="badge {cls}">{label}</span> <span class="muted">{_e(g.get("reason"))}</span></div>']
+    if g.get("yesno_correct") is not None:
+        ok = g["yesno_correct"]
+        parts.append(f'<div class="small">Yes/no: ours <b>{_e(g.get("system_yesno"))}</b>, expert '
+                     f'<b>{_e(g.get("expert_yesno"))}</b> <span class="badge {"ok" if ok else "bad"}">'
+                     f'{"match" if ok else "mismatch"}</span></div>')
+    ex = g.get("system_exact")
+    if ex not in (None, "", []):
+        shown = ", ".join(map(str, ex)) if isinstance(ex, list) else str(ex)
+        parts.append(f'<div class="small"><b>Our exact answer (extracted):</b> {_e(shown)}</div>')
+    m = g.get("metrics") or {}
+    scores = []
+    if "factoid_strict" in m:
+        scores.append(f"factoid strict {'yes' if m['factoid_strict'] else 'no'}, "
+                      f"lenient {'yes' if m['factoid_lenient'] else 'no'}, RR {m['factoid_rr']:.2f}")
+    if m.get("list_f1") is not None:
+        scores.append(f"list P {m['list_precision']:.2f} / R {m['list_recall']:.2f} / F1 {m['list_f1']:.2f}")
+    if "rouge2_f1" in m:
+        scores.append(f"ROUGE-2 F1 {m['rouge2_f1']:.2f}, ROUGE-SU4 F1 {m['rougesu4_f1']:.2f}")
+    if scores:
+        parts.append(f'<div class="small muted">BioASQ metrics: {_e(" · ".join(scores))}</div>')
+    for key, title in (("wrong_points", "Conflicts with the expert"),
+                       ("missing_points", "Missing expert points"),
+                       ("correct_points", "Matches the expert on")):
+        items = g.get(key) or []
+        if items:
+            parts.append(f'<div class="small"><b>{title}:</b><ul class="verdicts">'
+                         + "".join(f"<li>{_e(x)}</li>" for x in items) + "</ul></div>")
+    return ('<div class="card gold"><div class="small muted">Our answer compared with the expert '
+            f'answer (grader: {_e(g.get("grader"))})</div>' + "".join(parts) + "</div>")
+
+
+def _needs_review(r: dict) -> list[str]:
+    why = []
+    g = r.get("expert_grade") or {}
+    if g.get("agreement") in ("partially_agrees", "disagrees"):
+        why.append(GRADE_LABELS[g["agreement"]][1].lower())
+    if g.get("yesno_correct") is False:
+        why.append("yes/no mismatch")
+    sents = r.get("sentences") or []
+    if any(not s.get("supported") and s.get("support_mode") != "abstention" for s in sents):
+        why.append("unsupported sentence")
+    if any(s.get("dropped_pmids") for s in sents):
+        why.append("dropped citation")
+    return why
+
+
 def _evidence_html(r: dict, q) -> str:
     qid = _e(r.get("qid") or "q")
     cited_by: dict[str, list[int]] = {}
@@ -156,7 +216,10 @@ def _question_html(r: dict, q) -> str:
             f'{"n/a" if rate is None else f"{rate:.0%}"} · {len(r.get("evidence") or [])} abstracts given'
             + (" · the LLM said the abstracts do not answer it" if r.get("answerable") is False else "")
             + "</div>")
-    body = [head, _gold_html(q),
+    why = _needs_review(r)
+    if why:
+        head += f'<div class="small"><span class="badge bad">Review</span> {_e(", ".join(why))}</div>'
+    body = [head, _gold_html(q), _grade_html(r),
             "<h3>Overview written by the LLM, with the judge's verdicts</h3>",
             '<ol class="sents">' + "".join(_sentence_html(r, s) for s in sents) + "</ol>",
             f"<h3>Abstracts given to the LLM ({len(r.get('evidence') or [])})</h3>",
@@ -184,6 +247,16 @@ def build_report(results: list[dict], questions: dict | None = None, title: str 
               + (f" ({supported / len(scored):.0%})" if scored else "")),
              ("Contradicted", contradicted), ("Without a valid citation", uncited),
              ("Citations dropped (Check 1)", dropped)]
+    grades = [r.get("expert_grade") or {} for r in results]
+    graded = [g for g in grades if g.get("agreement")]
+    if graded:
+        agree = sum(g["agreement"] == "agrees" for g in graded)
+        stats.append(("Agrees with expert", f"{agree}/{len(graded)} ({agree / len(graded):.0%})"))
+        yn = [g for g in graded if g.get("yesno_correct") is not None]
+        if yn:
+            ok = sum(g["yesno_correct"] for g in yn)
+            stats.append(("Yes/no correct", f"{ok}/{len(yn)} ({ok / len(yn):.0%})"))
+    stats.append(("Questions to review", sum(bool(_needs_review(r)) for r in results)))
     rows = []
     for r in results:
         sents = r.get("sentences") or []
@@ -195,6 +268,12 @@ def build_report(results: list[dict], questions: dict | None = None, title: str 
             flags.append('<span class="badge bad">dropped citation</span>')
         if r.get("answerable") is False:
             flags.append('<span class="badge na">abstained</span>')
+        g = r.get("expert_grade") or {}
+        if g.get("agreement"):
+            c, lab = GRADE_LABELS.get(g["agreement"], ("na", g["agreement"]))
+            flags.insert(0, f'<span class="badge {c}">{_e(lab.replace(" with expert", ""))}</span>')
+        if g.get("yesno_correct") is False:
+            flags.append('<span class="badge bad">yes/no wrong</span>')
         rows.append(f'<tr><td class="chip">{_e(r.get("qid"))}</td><td><a href="#{_e(r.get("qid") or "q")}">'
                     f'{_e(r.get("question"))}</a></td><td>{n_ok}/{len(sents)}</td><td>{" ".join(flags)}</td></tr>')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -209,7 +288,10 @@ def build_report(results: list[dict], questions: dict | None = None, title: str 
 <span class="badge no">Not supported</span> it says more than the abstract does,
 <span class="badge bad">Contradicted</span> the abstract says otherwise.
 To check the system, open the cited abstract (click the PMID) and decide yourself whether the
-judge got it right. To record your decisions, use <code>ws3 audit-export</code>.</div>
+judge got it right. To record your decisions, use <code>ws3 audit-export</code>.
+When the run was graded (<code>ws3 grade</code>), each question also shows how our answer compares
+with the BioASQ expert answer. Questions marked <span class="badge bad">Review</span> disagree with
+the expert, have an unsupported sentence, or cited a PMID they were not given.</div>
 <div class="card wrap"><table><thead><tr><th>ID</th><th>Question</th><th>Supported</th><th>Flags</th></tr></thead>
 <tbody>{"".join(rows)}</tbody></table></div>
 {"".join(_question_html(r, questions.get(str(r.get("qid")))) for r in results)}

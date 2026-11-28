@@ -16,8 +16,9 @@ base_url = "https://chat-api.tamu.ai/openai"
 model = "protected.gemini-3.5-flash"
 api_key_env = "LLM_API_KEY"
 temperature = 0.0
-# Generous on purpose: Gemini 3 "thinking" tokens can count against max_tokens.
-max_tokens = 4096
+# Generous on purpose: Gemini 3 "thinking" tokens count against max_tokens. At 4096 the model
+# sometimes spent the whole budget reasoning and returned only the tail of its thoughts.
+max_tokens = 16384
 timeout_s = 120
 max_retries = 4
 # Send response_format={"type": "json_object"} (only if your gateway supports it).
@@ -55,6 +56,24 @@ extra_body = {}
 cache = true
 cache_dir = "cache/judge"
 max_workers = 4              # parallel judge calls; lower it if TAMU returns HTTP 429
+
+[grader]
+# The LLM that compares each overview with the BioASQ expert answer (`ws3 grade`) and pulls out
+# the system's exact answers for the BioASQ metrics. A third model family (Claude), so neither
+# the generator nor the judge grades itself. Same keys as [llm].
+provider = "openai_compatible"
+base_url = "https://chat-api.tamu.ai/openai"
+model = "protected.Claude-Opus-5"
+api_key_env = "LLM_API_KEY"
+temperature = 0.0
+max_tokens = 4096
+timeout_s = 180
+max_retries = 4
+json_mode = false
+extra_body = {}
+cache = true
+cache_dir = "cache/grade"
+max_workers = 4
 
 [verifier]
 scorer = "llm_judge"         # llm_judge (uses [judge]) | lexical (word-overlap, offline tests only)

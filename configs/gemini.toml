@@ -25,3 +25,10 @@ timeout_s = 300
 max_tokens = 8192
 requests_per_minute = 20
 max_workers = 6
+
+[grader]
+provider = "gemini"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+model = "gemini-flash-latest"
+api_key_env = "GEMINI_API_KEY"
+requests_per_minute = 8

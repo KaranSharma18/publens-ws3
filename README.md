@@ -27,6 +27,10 @@ JSON for the UI (WS4): sentences, citations, supported yes/no, judge reasons, ev
   "Partly backed" or "not stated" counts as not supported.
 - A sentence is supported if at least one of its citations supports it. If a sentence combines
   several studies, the cited abstracts are also judged together.
+- **Correctness vs experts:** on BioASQ questions, `ws3 grade` has a third model, Claude Opus 5,
+  compare each answer with the expert answer, and computes the BioASQ metrics (yes/no accuracy
+  and macro-F1, factoid strict/lenient accuracy and MRR, list precision/recall/F1, ROUGE-2 and
+  ROUGE-SU4 on ideal answers).
 - Every LLM reply is cached on disk, so reruns are free and reproducible.
 
 The full design, assumptions, runbook, metrics and experiments are in
@@ -78,8 +82,19 @@ uv run ws3 run --config configs/offline_inject.toml --questions data/sample/bioa
 uv run ws3 report --results results/smoke.jsonl --questions data/sample/bioasq_sample.json
 ```
 
-For the BioASQ evaluation (dev/test splits, gold evidence, metrics and the human audit), see
-the runbook in [WS3_GUIDE.md](WS3_GUIDE.md).
+BioASQ evaluation (download Task B training data from participants-area.bioasq.org into
+`data/bioasq/raw/`; it is git-ignored and must not be redistributed):
+
+```
+uv run ws3 prepare-bioasq --bioasq data/bioasq/raw/training14b.json --out data/bioasq
+uv run ws3 build-hits --questions data/bioasq/ws3_test50.json --source gold --out hits/test50_gold.json
+uv run ws3 run --questions data/bioasq/ws3_test50.json --hits hits/test50_gold.json --out results/test50_gold.jsonl
+uv run ws3 grade --results results/test50_gold.jsonl --questions data/bioasq/ws3_test50.json
+uv run ws3 metrics --results results/test50_gold.jsonl --questions data/bioasq/ws3_test50.json
+uv run ws3 report --results results/test50_gold_graded.jsonl --questions data/bioasq/ws3_test50.json
+```
+
+More detail (splits, the human audit, experiments) is in [WS3_GUIDE.md](WS3_GUIDE.md).
 
 ## Inspecting results
 
@@ -118,6 +133,7 @@ Example output: [examples/overview_example.json](examples/overview_example.json)
 | `build-hits` | evidence per question: `gold`, `pubmed`, `trec` (WS2 run file), `search` (WS2 function) |
 | `run` | generate + verify overviews (resumable, cached) |
 | `report` | HTML page with every question, abstract, sentence and verdict |
+| `grade` | compare answers with BioASQ expert answers (Claude Opus 5) + official BioASQ metrics |
 | `ask`, `show` | answer one question / print results in the terminal |
 | `metrics`, `compare` | faithfulness metrics and experiment tables |
 | `selfcheck`, `snippet-test` | judge sanity tests (hand-made cases; BioASQ snippets + perturbations) |
