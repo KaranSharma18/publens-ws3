@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PubLens · verified biomedical search</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" id="brand" aria-label="PubLens home">
+      <img src="/static/favicon.svg" alt="" width="30" height="30">
+      <span>Pub<b>Lens</b></span>
+    </a>
+    <form id="search-form" class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg>
+      <input id="q" name="q" type="search" autocomplete="off" spellcheck="false"
+             placeholder="Ask a biomedical question…" aria-label="Question">
+      <span class="kbd" title="Press / to search">/</span>
+      <button type="submit" class="btn primary">Search</button>
+    </form>
+    <nav class="actions">
+      <a id="btn-pubmed" class="btn ghost" target="_blank" rel="noopener" title="Run the same search on PubMed (opens a new tab)">PubMed&nbsp;↗</a>
+      <button id="btn-how" class="btn ghost" type="button">How it works</button>
+      <button id="btn-settings" class="btn icon" type="button" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+      <button id="btn-theme" class="btn icon" type="button" title="Light / dark" aria-label="Toggle dark mode">
+        <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main id="app">
+    <section id="home" class="home">
+      <div class="hero">
+        <img src="/static/favicon.svg" alt="" width="64" height="64" class="hero-logo">
+        <h1>Pub<b>Lens</b></h1>
+        <p class="tagline">Ask a biomedical question. Get the best evidence first, and an AI answer where
+          <em>every sentence is checked against the abstract it cites</em>.</p>
+        <form id="hero-form" class="search hero-search" role="search">
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg>
+          <input id="hero-q" type="search" autocomplete="off" spellcheck="false"
+                 placeholder="e.g. Does metformin lower the risk of colon cancer in people with diabetes?" aria-label="Question">
+          <button type="submit" class="btn primary">Search</button>
+        </form>
+        <div id="corpus-line" class="corpus-line"></div>
+      </div>
+      <div class="examples">
+        <div id="featured-wrap" hidden>
+          <h2>Featured questions <span class="muted">(curated for the demo: PubMed returns nothing for most of them as typed)</span></h2>
+          <div id="featured-examples" class="chips"></div>
+        </div>
+        <div class="examples-head">
+          <h2>Benchmark questions <span class="muted">(BioASQ, with expert-labelled gold articles)</span></h2>
+          <button id="btn-random" class="btn small" type="button">🎲 Random question</button>
+        </div>
+        <div id="bench-examples" class="chips"></div>
+        <h2>Plain-language questions</h2>
+        <div id="plain-examples" class="chips"></div>
+      </div>
+      <div class="features">
+        <div class="feature"><div class="f-icon">①</div><h3>Hybrid retrieval</h3>
+          <p>BM25 keyword search and MedCPT semantic search run together and are fused with reciprocal rank fusion.</p></div>
+        <div class="feature"><div class="f-icon">②</div><h3>Cross-encoder re-ranking</h3>
+          <p>A MedCPT cross-encoder reads the question with each top abstract and re-orders them. Best on our benchmark.</p></div>
+        <div class="feature"><div class="f-icon">③</div><h3>Cited AI overview</h3>
+          <p>An LLM answers only from the top abstracts and cites a PMID for every sentence.</p></div>
+        <div class="feature"><div class="f-icon">④</div><h3>Every sentence verified</h3>
+          <p>A second LLM from a different family checks each sentence against each cited abstract.</p></div>
+      </div>
+    </section>
+
+    <section id="results-view" class="results-view" hidden>
+      <div class="layout">
+        <div class="col-main">
+          <div id="overview" class="card overview"></div>
+          <div class="list-head">
+            <div class="tabs" role="tablist">
+              <button class="tab active" data-tab="results" role="tab">Results</button>
+              <button class="tab" data-tab="compare" role="tab">Compare retrievers</button>
+            </div>
+            <div id="list-meta" class="muted small"></div>
+          </div>
+          <div id="results" class="results"></div>
+          <div id="compare" class="compare" hidden></div>
+        </div>
+        <aside class="col-side">
+          <div id="pipeline-card" class="card side"></div>
+          <div id="benchmark-card" class="card side" hidden></div>
+          <div id="expert-card" class="card side" hidden></div>
+          <div id="pubmed-card" class="card side" hidden></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div id="drawer" class="drawer" hidden>
+    <div class="drawer-panel" role="dialog" aria-label="Settings">
+      <div class="drawer-head"><h2>Settings</h2><button class="btn icon" data-close aria-label="Close">✕</button></div>
+      <div id="settings-body" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-panel" role="dialog" aria-label="How PubLens works">
+      <div class="drawer-head"><h2>How PubLens works</h2><button class="btn icon" data-close aria-label="Close">✕</button></div>
+      <div id="how-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="boot" class="boot" hidden>
+    <div class="boot-box">
+      <img src="/static/favicon.svg" alt="" width="48" height="48" class="spin-slow">
+      <h2>PubLens is getting ready</h2>
+      <p id="boot-msg" class="muted">Starting…</p>
+      <pre id="boot-log" class="boot-log"></pre>
+    </div>
+  </div>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  <div id="toast" class="toast" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

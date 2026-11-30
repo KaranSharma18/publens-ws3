@@ -9,3 +9,11 @@ hits/
 audit/
 data/bioasq/
 *.egg-info/
+# PubLens: corpora hold BioASQ-derived data (not redistributable) and indexes are large binaries
+corpora/
+indexes/
+# WS2's generated artifacts, if their scripts are run inside isr_publens-main/
+isr_publens-main/bm25_indexes/
+isr_publens-main/medcpt_indexes/
+isr_publens-main/runs/
+isr_publens-main/data/

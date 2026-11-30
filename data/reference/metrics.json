@@ -1,0 +1,38 @@
+{
+  "retrieval": {
+    "title": "WS2 retrieval comparison (teammate's run, isr_publens-main/pipeline.py)",
+    "dataset": "beir/nfcorpus/test, gold-preserving slice",
+    "documents": 1000,
+    "queries": 12,
+    "relevant_documents": 324,
+    "background_documents": 676,
+    "qrel_judgments": 370,
+    "rrf_k": 60,
+    "rerank_depth": "all 1000 fused candidates",
+    "elapsed_seconds": 9574.56,
+    "metric_library": "ranx (nDCG with linear gain)",
+    "rows": [
+      {"pipeline": "BM25", "nDCG@10": 0.29358, "MRR@10": 0.41667, "Recall@100": 0.53968},
+      {"pipeline": "MedCPT", "nDCG@10": 0.34056, "MRR@10": 0.41204, "Recall@100": 0.39267},
+      {"pipeline": "RRF (BM25 + MedCPT)", "nDCG@10": 0.32753, "MRR@10": 0.40278, "Recall@100": 0.34609},
+      {"pipeline": "Cross-encoder (BM25 + MedCPT -> RRF -> MedCPT cross-encoder)", "nDCG@10": 0.38228, "MRR@10": 0.54861, "Recall@100": 0.38375, "chosen": true}
+    ],
+    "conclusion": "The full chain wins on both early-precision metrics: +30% nDCG@10 and +32% MRR@10 over BM25, +12% nDCG@10 and +33% MRR@10 over MedCPT alone. It is the PubLens retrieval method.",
+    "note": "Reproduced with PubLens on the same slice (rebuilt with WS2's dataset_slice.py): MedCPT, RRF and the cross-encoder rows match to five decimals. BM25's Recall@100 of 0.540 is an artifact of tie order: most documents score 0 for these short queries, and WS2 scored BM25 in an order that happened to put relevant documents first. With ties ordered by document id, BM25 gets 0.299 / 0.417 / 0.259, the lowest Recall@100 of the four."
+  },
+  "overview": {
+    "title": "WS3 verified AI overview (WS3_REPORT.md, 50 BioASQ test questions, gold abstracts)",
+    "generator": "Gemini 3.5 Flash (TAMU AI Chat)",
+    "judge": "GPT-5.5 (TAMU AI Chat)",
+    "grader": "Claude Opus 5 (TAMU AI Chat)",
+    "rows": [
+      {"metric": "Sentences supported by their citations", "value": "96.0% (95% CI 93.5-98.5)"},
+      {"metric": "Answers with every sentence supported", "value": "83.7%"},
+      {"metric": "Invented / out-of-context PMIDs", "value": "0 of 398 citations"},
+      {"metric": "Citation precision", "value": "60.8%"},
+      {"metric": "Agree with BioASQ expert answer (Claude Opus 5)", "value": "86%"},
+      {"metric": "Yes/no accuracy", "value": "0.923"},
+      {"metric": "Judge self-check (10 hand-made cases)", "value": "10/10 (word overlap: 6/10)"}
+    ]
+  }
+}

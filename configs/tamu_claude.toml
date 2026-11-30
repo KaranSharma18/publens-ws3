@@ -1,0 +1,9 @@
+# Fallback generator on TAMU AI Chat: Claude Sonnet 5 writes the overview, GPT-5.5 still judges.
+# Use it if TAMU's Gemini model is overloaded. Generator (Anthropic) and judge (OpenAI) stay
+# different model families, and the judge is the same as in the evaluated configuration.
+#   uv run ws3 run --config configs/tamu_claude.toml ...     (or the "tamu_claude" PubLens profile)
+
+[llm]
+model = "protected.Claude-Sonnet-5"
+temperature = 0.0
+max_tokens = 8192

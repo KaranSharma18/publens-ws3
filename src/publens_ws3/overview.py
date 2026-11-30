@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Callable
 
 from .config import Config, config_from_any
 from .generate import generate, select_hits
@@ -49,7 +50,17 @@ class OverviewPipeline:
                               evidence=[h.to_dict() for h in hits], raw_output=raw, meta=meta,
                               qid=qid)
 
-    def run(self, question: str, hits, qid: str | None = None) -> OverviewResult:
+    def run(self, question: str, hits, qid: str | None = None,
+            on_event: Callable[[str, dict], None] | None = None) -> OverviewResult:
+        """on_event(stage, info), optional: progress for a live UI. Stages: "generating",
+        "draft" (parsed, not yet verified sentences), "verifying", "repairing"."""
+        def emit(stage: str, info: dict) -> None:
+            if on_event is not None:
+                try:
+                    on_event(stage, info)
+                except Exception:   # a UI problem must never break the pipeline
+                    pass
+
         t_start = time.perf_counter()
         cfg = self.cfg
         selected = select_hits(hits, cfg.generation.top_k)
@@ -59,6 +70,7 @@ class OverviewPipeline:
             meta["timings"] = {"total_s": round(time.perf_counter() - t_start, 3)}
             return self._abstain(question, NO_HITS_TEXT, selected, meta, qid)
 
+        emit("generating", {"abstracts": len(selected), "model": meta["llm"]})
         gen = generate(question, selected, self.llm, cfg.generation)
         t_llm = time.perf_counter()
         meta.update({"parse_mode": gen.parsed.mode, "llm_calls": len(gen.responses),
@@ -74,6 +86,13 @@ class OverviewPipeline:
         # Trust the model's own "answerable" flag: if it claims an answer but cites nothing
         # valid, its sentences count as unsupported (a failure), not as an abstention.
         answerable = gen.parsed.answerable
+        given = {h.pmid for h in selected}
+        emit("draft", {"answerable": answerable, "cached": gen.all_cached,
+                       "notes_disagreement": gen.parsed.notes_disagreement,
+                       "sentences": [{"text": s.text, "pmids": list(s.raw_pmids)}
+                                     for s in parsed_sentences]})
+        emit("verifying", {"checks": sum(p in given for s in parsed_sentences for p in s.raw_pmids),
+                           "judge": getattr(self.verifier.scorer, "name", "?")})
         sentences = self.verifier.verify(parsed_sentences, selected, answerable)
         t_verify = time.perf_counter()
         raw_output = gen.raw
@@ -82,6 +101,7 @@ class OverviewPipeline:
         needs_repair = answerable and any(
             not s.supported and s.support_mode != "abstention" for s in sentences)
         if repair_mode != "none" and needs_repair:
+            emit("repairing", {"mode": repair_mode})
             first_pass = [s.to_dict() for s in sentences]
             scored = [s for s in sentences if s.support_mode != "abstention"]
             first_rate = sum(s.supported for s in scored) / len(scored) if scored else None

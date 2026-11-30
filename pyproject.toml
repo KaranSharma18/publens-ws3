@@ -1,19 +1,32 @@
 [project]
-name = "publens-ws3"
-version = "0.1.0"
-description = "PubLens WS3: cited AI overview generation with citation and LLM-judge verification"
+name = "publens"
+version = "0.2.0"
+description = "PubLens: hybrid biomedical literature search (BM25 + MedCPT + RRF + cross-encoder) with cited, LLM-verified AI overviews"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "requests>=2.31",
+    # --- retrieval (WS2's winning pipeline) ---
+    "numpy>=1.26",
+    "torch>=2.6",            # >= 2.6: transformers refuses to torch.load .bin checkpoints on older torch
+    "transformers>=4.45",
+    "faiss-cpu>=1.8",
+    "bm25s>=0.3.16",
+    "PyStemmer>=2.2",
+    "tqdm>=4.66",
+    # --- web app ---
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8",
+    "httpx>=0.27",           # FastAPI TestClient
 ]
 
 [project.scripts]
+publens = "publens.cli:main"
 ws3 = "publens_ws3.cli:main"
 
 [build-system]
@@ -21,7 +34,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/publens_ws3"]
+packages = ["src/publens_ws3", "src/publens"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
