@@ -5,8 +5,9 @@ abstract [SEP]", up to 512 tokens) and outputs a relevance logit. It is far more
 the first-stage retrievers because every query word can attend to every article word, but it
 costs one BERT pass per candidate, so it only re-scores the top fused candidates.
 
-Scores are cached in memory and on disk (sqlite), keyed by model, query and document, so a
-repeated demo question is re-ranked instantly even after a restart.
+With [app] use_cache = true, scores are cached in memory and on disk (sqlite), keyed by model,
+query and document, so a repeated question is re-ranked instantly even after a restart. With
+use_cache = false (the default) every question is re-scored live.
 """
 from __future__ import annotations
 
@@ -27,12 +28,12 @@ def passage(doc: dict) -> str:
 
 
 class ScoreCache:
-    def __init__(self, path: Path | None, max_memory: int = 50_000):
+    def __init__(self, path: Path | None, max_memory: int = 50_000, enabled: bool = True):
         self.memory: OrderedDict[tuple, float] = OrderedDict()
-        self.max_memory = max_memory
+        self.max_memory = max_memory if enabled else 0      # disabled: nothing is kept
         self.lock = threading.Lock()
         self.db = None
-        if path is not None:
+        if path is not None and enabled:
             path.parent.mkdir(parents=True, exist_ok=True)
             self.db = sqlite3.connect(str(path), check_same_thread=False)
             self.db.execute("CREATE TABLE IF NOT EXISTS scores "
@@ -75,13 +76,14 @@ class ScoreCache:
 
 class CrossEncoderReranker:
     def __init__(self, model_name: str, device: torch.device, precision: str = "fp32",
-                 max_length: int = 512, batch_size: int = 16, cache_path: Path | None = None):
+                 max_length: int = 512, batch_size: int = 16, cache_path: Path | None = None,
+                 use_cache: bool = True):
         self.model_name = model_name
         self.device = device
         self.precision = precision
         self.max_length = max_length
         self.batch_size = batch_size
-        self.cache = ScoreCache(cache_path)
+        self.cache = ScoreCache(cache_path, enabled=use_cache)
         self.cache_key = f"{model_name}|{max_length}|{precision}"
 
     def _score_pairs(self, query: str, passages: list[str]) -> list[float]:

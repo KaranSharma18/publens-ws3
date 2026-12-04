@@ -206,7 +206,21 @@ class PubLens:
                 featured = []
         shown = {f["qid"] for f in featured}
         pool = [b for b in bench if b["qid"] not in shown]        # no repeats of featured ones
-        sample = random.Random(seed).sample(pool, min(n, len(pool))) if pool else []
+        # Optional fixed benchmark list: corpora/<name>/benchmark_questions.json
+        # [{"qid": "...", "question": "..."}, ...]; without it, a random sample of n.
+        fixed = None
+        fixed_file = self.corpus.path / "benchmark_questions.json"
+        if fixed_file.exists():
+            try:
+                by_qid = {b["qid"]: b for b in pool}
+                fixed = [by_qid[item["qid"]] for item in json.loads(fixed_file.read_text(encoding="utf-8"))
+                         if item.get("qid") in by_qid]
+            except (OSError, json.JSONDecodeError, AttributeError, TypeError):
+                fixed = None
+        if fixed:
+            sample = fixed
+        else:
+            sample = random.Random(seed).sample(pool, min(n, len(pool))) if pool else []
         plain = []
         path = self.settings.resolve(self.settings.app.examples_file)
         if path.exists():
@@ -215,7 +229,8 @@ class PubLens:
                          for q in json.loads(path.read_text(encoding="utf-8")) if q.get("question")]
             except (OSError, json.JSONDecodeError):
                 plain = []
-        return {"featured": featured, "benchmark": sample, "benchmark_all": bench, "plain": plain}
+        return {"featured": featured, "benchmark": sample, "benchmark_fixed": bool(fixed),
+                "benchmark_all": bench, "plain": plain}
 
     # -- search -------------------------------------------------------------------------------
     def _check_ready(self) -> None:
@@ -255,6 +270,8 @@ class PubLens:
                 cfg = load_config(self.settings.resolve(profile.config), overrides=overrides)
                 for section in (cfg.llm, cfg.judge, cfg.grader):      # caches under the repo
                     section.cache_dir = str(self.settings.resolve(section.cache_dir))
+                    if not self.settings.app.use_cache:
+                        section.cache = False                         # live LLM calls
                 self._pipelines[key] = OverviewPipeline(cfg)
             return self._pipelines[key]
 
@@ -299,7 +316,7 @@ class PubLens:
         return self._pubmed
 
     def pubmed_compare(self, query: str, qid: str | None = None, retmax: int = 10) -> dict:
-        data = self.pubmed.best_match(query, retmax=retmax)
+        data = self.pubmed.best_match(query, retmax=retmax, use_cache=self.settings.app.use_cache)
         qid = qid or self.corpus.find_query(query)
         gold = set(self.corpus.relevant(qid))
         for r in data["results"]:

@@ -55,7 +55,8 @@ class SearchEngine:
                                      r.query_max_length, r.article_max_length)
         self.reranker = CrossEncoderReranker(r.cross_model, self.device, r.precision,
                                              r.cross_max_length, r.rerank_batch_size,
-                                             cache_path=settings.cache_dir / "rerank_scores.sqlite")
+                                             cache_path=settings.cache_dir / "rerank_scores.sqlite",
+                                             use_cache=settings.app.use_cache)
         self.doc_ids = [d["doc_id"] for d in corpus.docs]
         self.years = np.array([d["year"] if isinstance(d.get("year"), int) else -1
                                for d in corpus.docs])
@@ -85,6 +86,8 @@ class SearchEngine:
         return np.flatnonzero((self.years >= lo) & (self.years <= hi) & (self.years > 0))
 
     def query_vector(self, query: str) -> np.ndarray:
+        if not self.settings.app.use_cache:
+            return self.encoder.encode_queries([query])[0]
         if query not in self._qvec:
             self._qvec[query] = self.encoder.encode_queries([query])[0]
             if len(self._qvec) > 2000:

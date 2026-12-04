@@ -34,7 +34,8 @@ def _settings(args):
                  "retrieval.precision": getattr(args, "precision", None),
                  "retrieval.rerank_depth": getattr(args, "rerank_depth", None),
                  "app.port": getattr(args, "port", None),
-                 "app.host": getattr(args, "host", None)}
+                 "app.host": getattr(args, "host", None),
+                 "app.use_cache": getattr(args, "use_cache", None)}
     return load_settings(getattr(args, "settings", None), overrides)
 
 
@@ -188,6 +189,7 @@ def cmd_ask(args):
 
 def cmd_eval(args):
     from .evaluation import evaluate
+    args.use_cache = True            # batch job: reuse cross-encoder scores between runs
     service = _service(args)
     depth = args.rerank_depth_eval
     depth = "all" if str(depth).lower() == "all" else int(depth)
@@ -218,6 +220,7 @@ def _demo_questions(service, args) -> list[dict]:
 
 
 def cmd_warmup(args):
+    args.use_cache = True            # warming up only makes sense with the cache on
     service = _service(args)
     questions = _demo_questions(service, args)
     print(f"Warming up {len(questions)} questions (search{'' if args.no_overview else ' + overview'})")
@@ -239,7 +242,8 @@ def cmd_warmup(args):
                 failures += 1
                 line += f", overview FAILED: {exc}"
         print(f"{line}  {_short(q['question'], 70)}", flush=True)
-    print("Done. These questions now answer from cache." + (f" ({failures} overview failures)" if failures else ""))
+    print("Done. These questions answer from cache when the app runs with use_cache = true "
+          "(or `serve --use-cache`)." + (f" ({failures} overview failures)" if failures else ""))
 
 
 def cmd_serve(args):
@@ -270,6 +274,8 @@ def build_parser() -> argparse.ArgumentParser:
     common.add_argument("--precision", choices=["fp32", "bf16"])
     common.add_argument("--rerank-depth", type=int, help="fused candidates re-scored by the cross-encoder")
     common.add_argument("--profile", help="overview profile: tamu | tamu_claude | gemini | offline")
+    common.add_argument("--use-cache", action="store_true", default=None,
+                        help="answer repeated questions from cache (default: everything runs live)")
 
     p = argparse.ArgumentParser(prog="publens", description="PubLens: hybrid biomedical search "
                                 "with verified AI overviews")

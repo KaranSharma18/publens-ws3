@@ -1,0 +1,16 @@
+# AI overview written by GPT-5.6 Sol on TAMU AI Chat; Claude Sonnet 5 judges each cited sentence.
+# Every overview is generated at query time: nothing is read from or written to the LLM caches.
+#   uv run ws3 run --config configs/tamu_gpt56.toml ...      (or the "tamu_gpt56" PubLens profile)
+
+[llm]
+model = "protected.gpt-5.6-sol"
+# GPT-5.x on TAMU only accepts the default temperature (1).
+temperature = 1.0
+max_tokens = 16384           # reasoning tokens count against this
+cache = false
+
+[judge]
+# A different model family from the writer, so the judge does not share its blind spots.
+model = "protected.Claude-Sonnet-5"
+temperature = 0.0
+cache = false

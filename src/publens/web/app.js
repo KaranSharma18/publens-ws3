@@ -287,7 +287,7 @@ function renderHome() {
     ? bench.map((b) => `<button class="chip" data-action="ask" data-q="${esc(b.question)}" data-qid="${esc(b.qid)}">` +
       `${b.type ? `<span class="type">${esc(b.type)}</span>` : ""}${esc(b.question)}</button>`).join("")
     : `<span class="muted small">This corpus has no benchmark questions (queries.json + qrels.json).</span>`;
-  $("#btn-random").hidden = !bench.length;
+  $("#btn-random").hidden = !bench.length || !!ex?.benchmark_fixed;
   const plain = ex?.plain || [];
   $("#plain-examples").innerHTML = plain.map((p) =>
     `<button class="chip" data-action="ask" data-q="${esc(p.question)}">${esc(p.question)}</button>`).join("");
@@ -814,7 +814,7 @@ function renderSettings() {
       <div class="hint">PubLens = BM25 + MedCPT → RRF → cross-encoder, the best pipeline in our evaluation. The others are its earlier stages, for comparison.</div></div>
     <div class="field"><span class="label">Cross-encoder depth</span>
       ${seg("rerankDepth", [[10, "10"], [20, "20"], [30, "30"], [50, "50"], [100, "100"]], depth)}
-      <div class="hint">How many fused candidates the cross-encoder re-reads. About 0.2 s each on this laptop's CPU; scores are cached. Default ${depthDefault}.</div></div>
+      <div class="hint">How many fused candidates the cross-encoder re-reads. About 0.2 s each on this laptop's CPU. Default ${depthDefault}.</div></div>
     <div class="field"><span class="label">Results to show</span>${seg("k", [[10, "10"], [20, "20"], [50, "50"]], p.k)}</div>
     ${yr ? `<div class="field"><span class="label">Publication years</span>
       <input type="number" id="year-min" placeholder="${yr[0]}" value="${esc(p.yearMin)}" min="1800" max="2100" style="width:96px"> to

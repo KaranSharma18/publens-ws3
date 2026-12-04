@@ -6,7 +6,7 @@
 # The active corpus: a folder with documents.jsonl (+ optional queries.json, qrels.json,
 # questions.json). To use another dataset, drop its folder under corpora/ and point here,
 # or pass --corpus corpora/<name> on the command line (or set PUBLENS_CORPUS).
-path = "corpora/bioasq_demo"
+path = "corpora/bioasq_v1"   # 400k docs, prebuilt indexes (GPU). Was: corpora/bioasq_demo
 # Indexes are written to indexes/<corpus folder name>/ and rebuilt automatically when the
 # documents file changes.
 index_root = "indexes"
@@ -27,7 +27,7 @@ cross_max_length = 512
 first_stage_depth = 1000   # BM25 and MedCPT each return this many candidates (WS2: 1000)
 rrf_k = 60                 # reciprocal rank fusion constant (WS2: 60)
 # The cross-encoder is the slow stage on a laptop CPU (~4.7 pairs/s measured on a Ryzen AI 7
-# with 12 threads), so the live app re-scores the top 20 fused candidates (~4 s, cached after).
+# with 12 threads), so the live app re-scores the top 20 fused candidates (~4 s).
 # `publens eval` uses a deeper setting (see --rerank-depth).
 rerank_depth = 20
 results = 20
@@ -41,7 +41,7 @@ rerank_batch_size = 16
 
 [overview]
 enabled = true
-profile = "tamu"           # tamu | tamu_claude | gemini | offline (see [profiles] below)
+profile = "tamu_gpt56"     # tamu_gpt56 | tamu | tamu_claude | gemini | offline (see [profiles] below)
 top_k = 8                  # top reranked abstracts given to the LLM (WS3 default)
 
 [app]
@@ -50,10 +50,20 @@ port = 8000
 open_browser = true
 bioasq_reference = "data/bioasq/raw/training14b.json"   # shows BioASQ expert answers
 examples_file = "data/dev_questions.json"               # plain-language example questions
-pubmed_compare = true      # "PubMed side by side" panel (live NCBI E-utilities, cached)
+pubmed_compare = true      # "PubMed side by side" panel (live NCBI E-utilities)
+# false = every search, cross-encoder re-ranking, AI overview and PubMed comparison runs live.
+# true  = repeated questions answer instantly from cache/ (also: `publens serve --use-cache`).
+# `publens eval` and `publens warmup` always use the cache.
+use_cache = false
 cache_dir = "cache/publens"
 
 # Overview profiles: each one is a WS3 config file (+ optional overrides).
+[profiles.tamu_gpt56]
+label = "TAMU AI Chat · GPT-5.6 Sol + Claude Sonnet 5 judge"
+config = "configs/tamu_gpt56.toml"
+requires_env = ["LLM_API_KEY"]
+description = "Generated live at query time; answers are never cached."
+
 [profiles.tamu]
 label = "TAMU AI Chat · Gemini 3.5 Flash + GPT-5.5 judge"
 config = "configs/default.toml"

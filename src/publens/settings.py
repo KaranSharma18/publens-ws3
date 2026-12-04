@@ -71,6 +71,9 @@ class AppSettings:
     examples_file: str = "data/dev_questions.json"
     # Live PubMed comparison panel (NCBI E-utilities).
     pubmed_compare: bool = True
+    # false: every search, re-ranking, AI overview and PubMed comparison runs live (nothing is
+    # read from or written to the caches). true: repeated questions answer instantly from cache.
+    use_cache: bool = False
     cache_dir: str = "cache/publens"
 
 
@@ -145,6 +148,7 @@ ENV_OVERRIDES = {
     "PUBLENS_DEVICE": ("retrieval", "device"),
     "PUBLENS_PRECISION": ("retrieval", "precision"),
     "PUBLENS_RERANK_DEPTH": ("retrieval", "rerank_depth"),
+    "PUBLENS_USE_CACHE": ("app", "use_cache"),
 }
 
 
